@@ -1,0 +1,44 @@
+@startuml notfallguide
+skinparam ClassAttributeIconSize 0
+skinparam groupInheritance 1
+
+class Notfallguide{
+  - homePage: HomePage
+  - guidePage: GuidePage
+
+}
+
+class HomePage{
+  - LanguageSelector: Button
+}
+
+class GuidePage{
+  node: Node
+}
+
+class Node{
+  - title: String
+  - mainContent: String[]
+}
+
+class DecisionNode{
+  - title: String
+  - mainContent: String
+  
+}
+
+class Button{
+}
+
+class LanguageControl{
+
+}
+
+
+Notfallguide o-> HomePage
+Notfallguide o-> GuidePage
+HomePage o-> LanguageControl
+GuidePage o-> Node
+GuidePage o-> Button
+DecisionNode --|> Node
+@enduml
