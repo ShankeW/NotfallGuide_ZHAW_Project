@@ -1,0 +1,1 @@
+rootProject.name = "team03_alphas_projekt2_notfallguide"
