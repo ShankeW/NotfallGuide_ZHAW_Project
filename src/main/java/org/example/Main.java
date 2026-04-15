@@ -6,12 +6,16 @@ import javafx.scene.Scene;
 import javafx.scene.layout.Pane;
 import javafx.stage.Stage;
 
+import java.util.Locale;
+import java.util.ResourceBundle;
+
 
 //TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
 // click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
 public class Main extends Application {
-    static void main() {
-        launch();
+
+    public static void main(String[] args){
+        launch(args);
     }
 
     @Override
@@ -20,10 +24,11 @@ public class Main extends Application {
     }
     private void homeWindow(Stage stage){
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("homepage.fxml"));
-            Pane rootNode = loader.load();
+            ResourceBundle resource = ResourceBundle.getBundle("home");
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("homepage.fxml"),resource);
+            Pane rootNode;
 
-            Scene scene = new Scene(rootNode);
+            Scene scene = new Scene(loader.load());
             stage.setScene(scene);
             stage.show();
         } catch (Exception e) {
