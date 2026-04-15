@@ -1,0 +1,11 @@
+Node;Nodeid
+Content;$textid
+Button;$textid;Nodeid2
+End;
+
+Node;Nodeid2
+Content;$textid
+Content;$textid2
+Button;$textid;
+Button;
+End;

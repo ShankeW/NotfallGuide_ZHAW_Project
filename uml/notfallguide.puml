@@ -28,16 +28,18 @@ class DecisionNode{
 }
 
 class Button{
+  - text: String
+  - subText: String
 }
 
-class LanguageControl{
+class LanguageController{
 
 }
 
 
 Notfallguide o-> HomePage
 Notfallguide o-> GuidePage
-HomePage o-> LanguageControl
+HomePage o-> LanguageController
 GuidePage o-> Node
 GuidePage o-> Button
 DecisionNode --|> Node
