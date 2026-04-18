@@ -7,8 +7,8 @@ public class Node {
 
     private final String nodeID;
     private String title;
-    private List<String> contentList;
-    private List<Button> buttonList;
+    private final List<String> contentList;
+    private final List<Button> buttonList;
 
     public Node(String nodeID) {
         this.nodeID = nodeID;
