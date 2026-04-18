@@ -6,15 +6,38 @@ import org.example.model.NodeCreator;
 
 import java.io.*;
 
+/**
+ * Creates Nodes based on a given File.
+ * File Content follows the given rules:
+ *      Files are csv with Semicolon: ';' delimiters.
+ *      The First Element of a Line is used as a Marker.
+ *          Node; defines a Node that can be created. the second Element must be a unique NodeID.
+ *              A node will only be created if it is found in the file.
+ *              When a Node with the given NodeID is found, its content with begin to be read.
+ *          Title; defines Text to be a Nodes title. the second Element is the text.
+ *          Content; defines Text to be added to a Node. the other Elements on the line will be added to the content list.
+ *          Button; defines a Button Record to be added to a Node. the second element is its content, the third a NodeID.
+ *          End; defines the end of a Node. The File Reader will stop looking for more content when this marker has been found.
+ *
+ */
 public class FileNodeCreator implements NodeCreator {
 
     private final File nodeFile;
     private final String delimiter = ";";
 
+    /**
+     * Creates a new FileNodeCreator.
+     * @param filePath The Path to the File that will be read.
+     */
     public FileNodeCreator(String filePath) {
         nodeFile = new File(filePath);
     }
 
+    /**
+     * Creates a new Node based on the content of a given file.
+     * @param nodeID Node ID used in Node creation.
+     * @return A new Node based on the content of the file and Node ID.
+     */
     @Override
     public Node getNode(String nodeID) {
         BufferedReader reader;
@@ -61,6 +84,12 @@ public class FileNodeCreator implements NodeCreator {
         return newNode;
     }
 
+    /**
+     * Finds the line where the specified Node id can be found in the file.
+     * @param nodeID the Node ID.
+     * @return if found, returns the Index of the Node; otherwise returns -1.
+     * @throws IOException if file cannot be read by File Reader.
+     */
     public int findNodePosition(String nodeID) throws IOException {
         BufferedReader reader = new BufferedReader(new FileReader(nodeFile));
         String currentLine;
