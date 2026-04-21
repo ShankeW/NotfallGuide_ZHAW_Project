@@ -14,33 +14,43 @@ class HomePage{
 
 class GuidePage{
   node: Node
+  nodeCreator: NodeCreator
 }
 
 class Node{
+  - nodeID: String
   - title: String
-  - mainContent: String[]
+  - contentList: String[]
+  - buttonList: Button[]
 }
 
-class DecisionNode{
-  - title: String
-  - mainContent: String
-  
-}
-
-class Button{
-  - text: String
-  - subText: String
+record Button{
+  - content: String
+  - nodeID: String
 }
 
 class LanguageController{
 
 }
 
+interface NodeCreator{
+    + getNode(nodeID: String): Node
+}
 
-Notfallguide o-> HomePage
-Notfallguide o-> GuidePage
-HomePage o-> LanguageController
-GuidePage o-> Node
-GuidePage o-> Button
-DecisionNode --|> Node
+class FileNodeCreator implements NodeCreator{
+    - nodeFile: File
+    - delimiter: String
+    --
+    + findNodePosition(nodeID: String): int
+}
+
+
+
+Notfallguide *--> HomePage
+Notfallguide *-> GuidePage
+HomePage *-> LanguageController
+GuidePage o--> Node
+Node o-> Button
+GuidePage *- NodeCreator
+
 @enduml
