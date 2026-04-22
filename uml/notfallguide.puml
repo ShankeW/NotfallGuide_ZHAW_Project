@@ -9,11 +9,11 @@ class Notfallguide{
   + main(string[] args)
 }
 
-class HomePage{
-  - languageController: LanguageController
+class HomePageController{
+  - LanguageSelector: Button
 }
 
-class GuidePage{
+class GuidePageController{
   history: Stack<Node>
   currentNode: Node
   nodeCreator: NodeCreator
@@ -33,7 +33,7 @@ record Button{
   - nodeID: String
 }
 
-class LanguageController{
+class LanguageSelector{
     - currentLocale: Locale
     --
     + switchLocale(locale: Locale)
@@ -52,12 +52,12 @@ class FileNodeCreator implements NodeCreator{
 
 
 
-Notfallguide *--> HomePage
-Notfallguide *-> GuidePage
-HomePage *-> LanguageController
-GuidePage *--> Node
+Notfallguide *--> HomePageController
+Notfallguide *-> GuidePageController
+HomePageController *-> LanguageSelector
+GuidePageController *--> Node
 Node *-> Button
-GuidePage *-> NodeCreator
+GuidePageController *-> NodeCreator
 NodeCreator o-> Node
 
 @enduml
