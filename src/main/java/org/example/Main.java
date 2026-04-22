@@ -5,6 +5,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.scene.layout.Pane;
 import javafx.stage.Stage;
+import org.example.controller.HomePageController;
 
 import java.util.Locale;
 import java.util.ResourceBundle;
@@ -20,21 +21,8 @@ public class Main extends Application {
 
     @Override
     public void start(Stage stage) throws Exception {
-        homeWindow(stage);
-    }
-    private void homeWindow(Stage stage){
-        try {
-            ResourceBundle resource = ResourceBundle.getBundle("home");
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("homepage.fxml"),resource);
-            Pane rootNode;
-
-            Scene scene = new Scene(loader.load());
-            stage.setScene(scene);
-            stage.show();
-        } catch (Exception e) {
-            System.out.println("Failed to load FXML resource: " + e.getMessage());
-        }
-        stage.show();//load main window
+        SceneManager.setStage(stage);
+        SceneManager.switchToHome();
     }
 
 }
