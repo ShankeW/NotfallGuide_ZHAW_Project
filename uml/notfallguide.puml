@@ -5,16 +5,20 @@ skinparam groupInheritance 1
 class Notfallguide{
   - homePage: HomePage
   - guidePage: GuidePage
-
+  --
+  + main(string[] args)
 }
 
 class HomePage{
-  - LanguageSelector: Button
+  - languageController: LanguageController
 }
 
 class GuidePage{
-  node: Node
+  history: Stack<Node>
+  currentNode: Node
   nodeCreator: NodeCreator
+  --
+  +buildPage(nodeID: String)
 }
 
 class Node{
@@ -30,11 +34,13 @@ record Button{
 }
 
 class LanguageController{
-
+    - currentLocale: Locale
+    --
+    + switchLocale(locale: Locale)
 }
 
 interface NodeCreator{
-    + getNode(nodeID: String): Node
+    + getNode(nodeID: String): Optional<Node>
 }
 
 class FileNodeCreator implements NodeCreator{
@@ -49,8 +55,9 @@ class FileNodeCreator implements NodeCreator{
 Notfallguide *--> HomePage
 Notfallguide *-> GuidePage
 HomePage *-> LanguageController
-GuidePage o--> Node
-Node o-> Button
-GuidePage *- NodeCreator
+GuidePage *--> Node
+Node *-> Button
+GuidePage *-> NodeCreator
+NodeCreator o-> Node
 
 @enduml
