@@ -8,7 +8,7 @@ public class Node {
     private final String nodeID;
     private String title;
     private final List<String> contentList;
-    private final List<Button> buttonList;
+    private final List<GuideOption> guideOptionList;
 
     /**
      * Creates a Node Model object.
@@ -17,7 +17,7 @@ public class Node {
     public Node(String nodeID) {
         this.nodeID = nodeID;
         contentList = new ArrayList<>();
-        buttonList = new ArrayList<>();
+        guideOptionList = new ArrayList<>();
     }
 
     /**
@@ -38,7 +38,7 @@ public class Node {
 
     /**
      * Gets the title from the node.
-      * @return the title.
+     * @return the title.
      */
     public String getTitle() {
         return title;
@@ -48,24 +48,24 @@ public class Node {
      * Adds a String to the Content List.
      * @param content the content to be added.
      */
-    public void addContent(String content){
+    public void addContent(String content) {
         contentList.add(content);
     }
 
     /**
-     * Adds a Button Record to the Button list.
-     * @param button the button to be added.
+     * Adds a GuideOption Record to the GuideOption list.
+     * @param guideOption the guide option to be added.
      */
-    public void addButton(Button button){
-        buttonList.add(button);
+    public void addGuideOption(GuideOption guideOption) {
+        guideOptionList.add(guideOption);
     }
 
     /**
-     * Returns the Button list from the Node.
-     * @return button list.
+     * Returns the GuideOption list from the Node.
+     * @return guide option list.
      */
-    public List<Button> getButtonList() {
-        return buttonList;
+    public List<GuideOption> getGuideOptionList() {
+        return guideOptionList;
     }
 
     /**

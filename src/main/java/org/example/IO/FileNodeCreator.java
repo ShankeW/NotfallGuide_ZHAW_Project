@@ -1,6 +1,6 @@
 package org.example.IO;
 
-import org.example.model.Button;
+import org.example.model.GuideOption;
 import org.example.model.Node;
 import org.example.model.NodeCreator;
 
@@ -13,10 +13,10 @@ import java.io.*;
  *      The First Element of a Line is used as a Marker.
  *          Node; defines a Node that can be created. the second Element must be a unique NodeID.
  *              A node will only be created if it is found in the file.
- *              When a Node with the given NodeID is found, its content with begin to be read.
+ *              When a Node with the given NodeID is found, its content will begin to be read.
  *          Title; defines Text to be a Nodes title. the second Element is the text.
  *          Content; defines Text to be added to a Node. the other Elements on the line will be added to the content list.
- *          Button; defines a Button Record to be added to a Node. the second element is its content, the third a NodeID.
+ *          Option; defines a GuideOption Record to be added to a Node. the second element is its content, the third a NodeID.
  *          End; defines the end of a Node. The File Reader will stop looking for more content when this marker has been found.
  *
  */
@@ -44,17 +44,19 @@ public class FileNodeCreator implements NodeCreator {
         try {
             reader = new BufferedReader(new FileReader(nodeFile));
             int nodePosition = findNodePosition(nodeID);
-            if (nodePosition < 0){
+            if (nodePosition < 0) {
                 return null;
             }
-            //Skips to Line after first Node Position
+
+            // Skips to line after first Node position
             for (int i = 0; i <= nodePosition; i++) {
                 reader.readLine();
             }
+
             Node newNode = buildNode(reader, nodeID);
             reader.close();
             return newNode;
-        } catch (IOException e){
+        } catch (IOException e) {
             return null;
         }
     }
@@ -62,23 +64,28 @@ public class FileNodeCreator implements NodeCreator {
     private Node buildNode(BufferedReader reader, String nodeID) throws IOException {
         Node newNode = new Node(nodeID);
         String currentLine;
-        contentLoop: while ((currentLine = reader.readLine()) != null){
+
+        contentLoop: while ((currentLine = reader.readLine()) != null) {
             String[] stringList = getLineAsArray(currentLine);
-            switch (stringList[0]){
+
+            switch (stringList[0]) {
                 case "Title":
                     newNode.setTitle(stringList[1]);
+                    break;
+
                 case "Content":
                     for (int i = 1; i < stringList.length; i++) {
                         newNode.addContent(stringList[i]);
                     }
                     break;
-                case "Button":
-                    Button button = new Button(stringList[1],stringList[2]);
-                    newNode.addButton(button);
+
+                case "Option":
+                    GuideOption guideOption = new GuideOption(stringList[1], stringList[2]);
+                    newNode.addGuideOption(guideOption);
                     break;
+
                 case "End":
                     break contentLoop;
-
             }
         }
         return newNode;
@@ -94,19 +101,21 @@ public class FileNodeCreator implements NodeCreator {
         BufferedReader reader = new BufferedReader(new FileReader(nodeFile));
         String currentLine;
         int currentPosition = 0;
-        while ((currentLine = reader.readLine()) != null){
+
+        while ((currentLine = reader.readLine()) != null) {
             String[] stringList = getLineAsArray(currentLine);
-            if (stringList[0].equals("Node") && stringList[1].equals(nodeID)){
+            if (stringList[0].equals("Node") && stringList[1].equals(nodeID)) {
                 reader.close();
                 return currentPosition;
             }
             currentPosition++;
         }
+
         reader.close();
         return -1;
     }
 
-    private String[] getLineAsArray(String fileLine){
-        return fileLine.split(delimiter,0);
+    private String[] getLineAsArray(String fileLine) {
+        return fileLine.split(delimiter, 0);
     }
 }
