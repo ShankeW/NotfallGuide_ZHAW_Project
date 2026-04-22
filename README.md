@@ -24,6 +24,36 @@ Im MVP wichtig:
 ./gradlew test
 ```
 
+## Branching-Modell
+
+Wir arbeiten mit kurzen Feature-Branches. Änderungen werden nicht direkt auf `master` gemacht, sondern über einen Pull Request gemergt.
+
+Typischer Ablauf:
+
+1. Branch erstellen
+2. Änderung umsetzen und committen
+3. Branch pushen
+4. Pull Request nach `master` erstellen
+5. Nach Review mergen
+
+## Klassendiagramm
+
+Das Klassendiagramm ist hier abgelegt: [uml/notfallguide.puml](uml/notfallguide.puml)
+
+## Architekturbegründung
+
+Die Architektur von NotfallGuide ist so aufgebaut, dass die eigentliche Notfall-Logik möglichst einfach erweitert und getestet werden kann. Im Zentrum steht die Klasse `Node`. Ein `Node` beschreibt jeweils einen einzelnen Schritt im Leitfaden, zum Beispiel eine Frage, eine Anweisung oder einen Hinweis. Dadurch entsteht kein fest im Code eingebauter Ablauf, sondern ein datengetriebener Entscheidungsbaum. Jeder `Node` enthält seinen Inhalt und mehrere `GuideOption`-Objekte. Eine `GuideOption` steht für eine auswählbare Möglichkeit und verweist über eine Ziel-ID auf den nächsten `Node`. Dadurch kann ein Schritt eine, zwei oder mehrere Optionen haben. Die Struktur ist deshalb flexibler als ein klassischer Binary Tree mit nur zwei möglichen Nachfolgern.
+
+Die Klasse `GuideOption` ist bewusst von JavaFX-Buttons getrennt. Ein JavaFX-Button ist ein Element der Benutzeroberfläche, während `GuideOption` ein Teil des Datenmodells ist. Diese Trennung verhindert, dass die Fachlogik direkt von der UI abhängt. Der `GuidePageController` kann aus den `GuideOption`-Daten später echte UI-Buttons erzeugen, aber das Modell selbst bleibt unabhängig von JavaFX. Das macht die Klassen verständlicher und einfacher testbar.
+
+Für das Laden der Leitfäden verwenden wir das Interface `NodeCreator`. Die konkrete Implementierung `FileNodeCreator` liest Nodes aus einer Datei. Das Interface ist wichtig, weil der Rest der App nicht wissen muss, woher die Nodes kommen. Aktuell kommen sie aus einer Datei, später könnten sie aber auch aus einer Datenbank, einer API oder einer anderen Datenquelle geladen werden. Zusätzlich erleichtert diese Trennung das Testen: Für Tests des `GuidePageController` kann ein Mock-`NodeCreator` verwendet werden, statt echte Dateien lesen zu müssen.
+
+Die Controller-Klassen sind für die Bedienung und Anzeige zuständig. `HomePageController` verwaltet den Einstieg in die App und die Sprachauswahl. `GuidePageController` zeigt den aktuellen `Node` an, verarbeitet die Auswahl einer `GuideOption` und speichert bei Bedarf den Verlauf für die Zurück-Navigation. Die Fachobjekte wie `Node` und `GuideOption` speichern dagegen nur Daten und enthalten keine UI-Logik. Dadurch bleiben die Verantwortlichkeiten klar getrennt.
+
+Diese Architektur wurde gewählt, weil NotfallGuide vor allem aus vielen kurzen Leitfaden-Schritten besteht, die sich im Laufe des Projekts ändern oder erweitern können. Wenn neue Notfallszenarien ergänzt werden, soll möglichst wenig Java-Code angepasst werden müssen. Stattdessen können neue Nodes und Optionen in den Daten ergänzt werden. Gleichzeitig können die wichtigsten Teile der Anwendung isoliert getestet werden: `FileNodeCreator` für das Einlesen der Daten, `Node` und `GuideOption` als Modellklassen, `LanguageSelector` für den Sprachwechsel und `GuidePageController` für die Navigation.
+
+Insgesamt unterstützt die Architektur damit die wichtigsten Ziele des Projekts: klare Verantwortlichkeiten, einfache Erweiterbarkeit, gute Testbarkeit und eine verständliche Struktur für einen regelbasierten Notfall-Leitfaden.
+
 # Testkonzept NotfallGuide
 
 ## 1. Ziel
