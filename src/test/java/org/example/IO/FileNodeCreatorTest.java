@@ -31,9 +31,9 @@ public class FileNodeCreatorTest {
         assertEquals(2,newNode.getContentList().size());
         assertEquals("$textid",newNode.getContentList().getFirst());
         assertEquals("$textid2",newNode.getContentList().get(1));
-        assertEquals(2,newNode.getButtonList().size());
-        assertEquals("$textid",newNode.getButtonList().getFirst().content());
-        assertEquals("Nodeid",newNode.getButtonList().getFirst().nodeID());
+        assertEquals(2,newNode.getGuideOptionList().size());
+        assertEquals("$textid",newNode.getGuideOptionList().getFirst().content());
+        assertEquals("Nodeid",newNode.getGuideOptionList().getFirst().nodeID());
     }
 
     @Test

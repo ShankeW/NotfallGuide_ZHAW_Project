@@ -5,5 +5,5 @@ package org.example.model;
  * @param content Text in the Button.
  * @param nodeID NodeID that the button will link to.
  */
-public record Button(String content, String nodeID) {
+public record GuideOption(String content, String nodeID) {
 }
