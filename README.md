@@ -2,7 +2,7 @@
 
 ## Projektbeschreibung
 
-NotfallGuide ist eine App für Alltag-Notfälle. Die App stellt einfache Fragen und zeigt danach passende Handlungsschritte und, falls nötig, die richtige Schweizer Notrufnummer an.
+NotfallGuide ist eine Anwendung zur Unterstützung bei Alltag-Notfällen. Die App stellt einfache Fragen und zeigt danach passende Handlungsschritte und, falls nötig, die richtige Schweizer Notrufnummer an.
 
 Die App ersetzt keine medizinische Diagnose. Sie soll Laien im ersten Moment unterstützen, bis professionelle Hilfe übernimmt.
 
