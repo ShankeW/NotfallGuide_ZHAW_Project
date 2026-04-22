@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.io.IOException;
+import java.util.Optional;
 
 public class FileNodeCreatorTest {
 
@@ -25,23 +26,30 @@ public class FileNodeCreatorTest {
 
     @Test
     void CreateNodeTest(){
-        Node newNode = fileNodeCreator.getNode("Nodeid2");
+        Node newNode = fileNodeCreator.getNode("Nodeid2").get();
         assertEquals("Nodeid2", newNode.getNodeID());
         assertEquals(2,newNode.getContentList().size());
         assertEquals("$textid",newNode.getContentList().getFirst());
         assertEquals("$textid2",newNode.getContentList().get(1));
-        assertEquals(2,newNode.getButtonList().size());
-        assertEquals("$textid",newNode.getButtonList().getFirst().content());
-        assertEquals("Nodeid",newNode.getButtonList().getFirst().nodeID());
+        assertEquals(2,newNode.getGuideOptionList().size());
+        assertEquals("$textid",newNode.getGuideOptionList().getFirst().content());
+        assertEquals("Nodeid",newNode.getGuideOptionList().getFirst().nodeID());
     }
 
     @Test
     void CreateMultipleNodesTest() {
         String node1 = "Nodeid";
         String node2 = "Nodeid2";
-        Node newNode1 = fileNodeCreator.getNode(node1);
-        Node newNode2 = fileNodeCreator.getNode(node2);
+        Node newNode1 = fileNodeCreator.getNode(node1).get();
+        Node newNode2 = fileNodeCreator.getNode(node2).get();
         assertEquals(node1,newNode1.getNodeID());
         assertEquals(node2,newNode2.getNodeID());
+    }
+
+    @Test
+    void NodeNotFoundTest() {
+        String node = "oaeriuögwegchcilcö";
+        Optional<Node> emptyNode = fileNodeCreator.getNode(node);
+        assertTrue(emptyNode.isEmpty());
     }
 }

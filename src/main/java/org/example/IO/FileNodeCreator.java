@@ -5,6 +5,7 @@ import org.example.model.Node;
 import org.example.model.NodeCreator;
 
 import java.io.*;
+import java.util.Optional;
 
 /**
  * Creates Nodes based on a given File.
@@ -39,13 +40,13 @@ public class FileNodeCreator implements NodeCreator {
      * @return A new Node based on the content of the file and Node ID.
      */
     @Override
-    public Node getNode(String nodeID) {
+    public Optional<Node> getNode(String nodeID) {
         BufferedReader reader;
         try {
             reader = new BufferedReader(new FileReader(nodeFile));
             int nodePosition = findNodePosition(nodeID);
-            if (nodePosition < 0) {
-                return null;
+            if (nodePosition < 0){
+                return Optional.empty();
             }
 
             // Skips to line after first Node position
@@ -55,9 +56,9 @@ public class FileNodeCreator implements NodeCreator {
 
             Node newNode = buildNode(reader, nodeID);
             reader.close();
-            return newNode;
-        } catch (IOException e) {
-            return null;
+            return Optional.of(newNode);
+        } catch (IOException e){
+            return Optional.empty();
         }
     }
 
