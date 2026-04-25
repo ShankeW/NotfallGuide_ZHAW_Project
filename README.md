@@ -138,22 +138,24 @@ Isolation / Mocking:
 
 Äquivalenzklassen:
 
-- gültiger Start-Node
-- GuideOption mit gültiger Ziel-Node
-- GuideOption mit fehlender Ziel-Node
-- Zurück-Navigation ohne Verlauf
-- zirkulärer oder sehr langer Pfad
+- GP-01 gültiger Start-Node
+- GP-02 GuideOption mit gültiger Ziel-Node
+- GP-03 unbekannte Node-ID
+- GP-04 leere Node-ID
+- GP-05 GuideOption mit fehlender Ziel-Node
 
 Test-Cases:
 
-1. Positiv: gültige Start-Node anzeigen.
+1. Positiv GP-01: gültige Start-Node anzeigen.
    Erwartung: Titel, Text und UI-Buttons werden angezeigt.
-2. Negativ: GuideOption zeigt auf unbekannte Node.
+2. Positiv GP-02: GuideOption zeigt auf gültige Ziel-Node.
+   Erwartung: Die Ziel-Node wird angezeigt.
+3. Negativ GP-03: unbekannte Node-ID öffnen.
+   Erwartung: Eine Fehlermeldung wird angezeigt.
+4. Negativ GP-04: leere Node-ID öffnen.
+   Erwartung: Eine Fehlermeldung wird angezeigt.
+5. Negativ GP-05: GuideOption zeigt auf unbekannte Node.
    Erwartung: App bleibt bedienbar und zeigt keinen falschen Leitfaden.
-3. Negativ: Zurück-Aktion ohne History.
-   Erwartung: Kein Absturz, definierter Zustand bleibt erhalten.
-4. Negativ: zirkulärer oder sehr langer Pfad.
-   Erwartung: Navigation bleibt kontrolliert.
 
 Isolation / Mocking:
 
