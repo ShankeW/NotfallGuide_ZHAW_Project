@@ -14,6 +14,7 @@ class HomePageController{
   --
   + switchToGerman()
   + switchToEnglish()
+  - openGuidePage(nodeID: String)
 }
 
 class GuidePageController{
@@ -54,14 +55,22 @@ class FileNodeCreator implements NodeCreator{
     + findNodePosition(nodeID: String): int
 }
 
-
+class SceneManager{
+    - {static} stage: Stage
+    --
+    + {static} setStage(s: Stage)
+    + {static} switchToHome()
+    + {static}switchToGuide(nodeID: String)
+}
 
 Notfallguide *--> HomePageController
 Notfallguide *-> GuidePageController
-HomePageController *-> LanguageSelector
+HomePageController *.up-> LanguageSelector
 GuidePageController *--> Node
 Node *-> GuideOption
 GuidePageController *-> NodeCreator
 NodeCreator o-> Node
+Notfallguide -> SceneManager
+HomePageController -> SceneManager
 
 @enduml
