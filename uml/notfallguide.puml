@@ -6,29 +6,33 @@ class Notfallguide{
   - homePage: HomePage
   - guidePage: GuidePage
   --
-  + main(string[] args)
+  + main(args: String[])
 }
 
 class HomePageController{
-  - LanguageSelector: Button
+  - languageSelector: LanguageSelector
+  --
+  + switchToGerman()
+  + switchToEnglish()
+  - openGuidePage(nodeID: String)
 }
 
 class GuidePageController{
-  history: Stack<Node>
-  currentNode: Node
-  nodeCreator: NodeCreator
+  - history: Stack<Node>
+  - currentNode: Node
+  - nodeCreator: NodeCreator
   --
-  +buildPage(nodeID: String)
+  + buildPage(nodeID: String)
 }
 
 class Node{
   - nodeID: String
   - title: String
-  - contentList: String[]
-  - buttonList: Button[]
+  - contentList: List<String>
+  - guideOptionList: List<GuideOption>
 }
 
-record Button{
+record GuideOption{
   - content: String
   - nodeID: String
 }
@@ -37,6 +41,7 @@ class LanguageSelector{
     - currentLocale: Locale
     --
     + switchLocale(locale: Locale)
+    + getCurrentLocale(): Locale
 }
 
 interface NodeCreator{
@@ -50,14 +55,22 @@ class FileNodeCreator implements NodeCreator{
     + findNodePosition(nodeID: String): int
 }
 
-
+class SceneManager{
+    - {static} stage: Stage
+    --
+    + {static} setStage(s: Stage)
+    + {static} switchToHome()
+    + {static}switchToGuide(nodeID: String)
+}
 
 Notfallguide *--> HomePageController
 Notfallguide *-> GuidePageController
-HomePageController *-> LanguageSelector
+HomePageController *.up-> LanguageSelector
 GuidePageController *--> Node
-Node *-> Button
+Node *-> GuideOption
 GuidePageController *-> NodeCreator
 NodeCreator o-> Node
+Notfallguide -> SceneManager
+HomePageController -> SceneManager
 
 @enduml
