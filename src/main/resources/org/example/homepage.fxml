@@ -5,17 +5,28 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="700.0" prefWidth="400.0" spacing="5.0" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.controller.HomePageController">
-   <children>
-      <Label text="NotfallGuide" />
-      <Label text="%home.title" />
-      <Button fx:id="helpMe" mnemonicParsing="false" text="%home.helpMe" />
-      <Button fx:id="helpOther" mnemonicParsing="false" text="%home.helpOther" />
-   </children>
-   <opaqueInsets>
-      <Insets />
-   </opaqueInsets>
-   <padding>
-      <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
-   </padding>
+<VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity"
+      prefHeight="700.0" prefWidth="400.0" spacing="5.0"
+      xmlns="http://javafx.com/javafx/25"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="org.example.controller.HomePageController">
+
+    <children>
+        <Label text="NotfallGuide" />
+
+        <Button fx:id="languageButton" text="%home.language"/>
+
+        <Label fx:id="titleLabel" text="%home.title" />
+
+        <Button fx:id="helpMeButton" mnemonicParsing="false" text="%home.helpMe" />
+        <Button fx:id="helpOtherButton" mnemonicParsing="false" text="%home.helpOther" />
+    </children>
+
+    <opaqueInsets>
+        <Insets />
+    </opaqueInsets>
+
+    <padding>
+        <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+    </padding>
 </VBox>
