@@ -57,7 +57,7 @@ public class FileNodeCreator implements NodeCreator {
             Node newNode = buildNode(reader, nodeID);
             reader.close();
             return Optional.of(newNode);
-        } catch (IOException e){
+        } catch (Exception e){
             return Optional.empty();
         }
     }
