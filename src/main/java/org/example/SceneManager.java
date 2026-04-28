@@ -5,6 +5,7 @@ import javafx.scene.Scene;
 import javafx.stage.Stage;
 import org.example.controller.GuidePageController;
 import org.example.controller.HomePageController;
+import org.example.model.LanguageSelector;
 
 import java.util.ResourceBundle;
 
@@ -16,7 +17,7 @@ public class SceneManager {
 
     public static void switchToHome(){
         try {
-            ResourceBundle resource = ResourceBundle.getBundle("home");
+            ResourceBundle resource = ResourceBundle.getBundle("home", LanguageSelector.getCurrentLocale());
             FXMLLoader loader = new FXMLLoader(Main.class.getResource("homepage.fxml"),resource);
 
             Scene scene = new Scene(loader.load());
@@ -31,7 +32,7 @@ public class SceneManager {
 
     public static void switchToGuide(String nodeID){
         try {
-            //ResourceBundle resource = ResourceBundle.getBundle("guide");
+            //ResourceBundle resource = ResourceBundle.getBundle("guide", LanguageSelector.getCurrentLocale());
             FXMLLoader loader = new FXMLLoader(Main.class.getResource("guidepage.fxml"));
             Scene scene = new Scene(loader.load());
 

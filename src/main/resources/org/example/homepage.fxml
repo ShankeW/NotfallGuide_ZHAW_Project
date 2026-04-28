@@ -14,8 +14,7 @@
     <children>
         <Label text="NotfallGuide" />
 
-        <Button text="Deutsch" onAction="#switchToGerman"/>
-        <Button text="English" onAction="#switchToEnglish"/>
+        <Button fx:id="languageButton" text="%home.language"/>
 
         <Label fx:id="titleLabel" text="%home.title" />
 
