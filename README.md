@@ -26,6 +26,8 @@ Im MVP wichtig:
 
 ## Branching-Modell
 
+Wir verwenden als Branching Modell: [Github Flow](https://docs.github.com/en/get-started/using-github/github-flow)
+
 Wir arbeiten mit kurzen Feature-Branches. Änderungen werden nicht direkt auf `master` gemacht, sondern über einen Pull Request gemergt.
 
 Typischer Ablauf:
@@ -49,6 +51,8 @@ Die Klasse `GuideOption` ist bewusst von JavaFX-Buttons getrennt. Ein JavaFX-But
 Für das Laden der Leitfäden verwenden wir das Interface `NodeCreator`. Die konkrete Implementierung `FileNodeCreator` liest Nodes aus einer Datei. Das Interface ist wichtig, weil der Rest der App nicht wissen muss, woher die Nodes kommen. Aktuell kommen sie aus einer Datei, später könnten sie aber auch aus einer Datenbank, einer API oder einer anderen Datenquelle geladen werden. Zusätzlich erleichtert diese Trennung das Testen: Für Tests des `GuidePageController` kann ein Mock-`NodeCreator` verwendet werden, statt echte Dateien lesen zu müssen.
 
 Die Controller-Klassen sind für die Bedienung und Anzeige zuständig. `HomePageController` verwaltet den Einstieg in die App und die Sprachauswahl. `GuidePageController` zeigt den aktuellen `Node` an, verarbeitet die Auswahl einer `GuideOption` und speichert bei Bedarf den Verlauf für die Zurück-Navigation. Die Fachobjekte wie `Node` und `GuideOption` speichern dagegen nur Daten und enthalten keine UI-Logik. Dadurch bleiben die Verantwortlichkeiten klar getrennt.
+
+Zum umtauschen zwischen den `HomePageController` und den `GuidePageController` bietet die Klasse `SceneManager` zwei statische Methoden an: `SwitchToHome()` und `SwitchToGuide()`.
 
 Diese Architektur wurde gewählt, weil NotfallGuide vor allem aus vielen kurzen Leitfaden-Schritten besteht, die sich im Laufe des Projekts ändern oder erweitern können. Wenn neue Notfallszenarien ergänzt werden, soll möglichst wenig Java-Code angepasst werden müssen. Stattdessen können neue Nodes und Optionen in den Daten ergänzt werden. Gleichzeitig können die wichtigsten Teile der Anwendung isoliert getestet werden: `FileNodeCreator` für das Einlesen der Daten, `Node` und `GuideOption` als Modellklassen, `LanguageSelector` für den Sprachwechsel und `GuidePageController` für die Navigation.
 
