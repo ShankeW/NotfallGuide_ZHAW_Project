@@ -5,11 +5,13 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
 import org.example.IO.FileNodeCreator;
+import org.example.SceneManager;
 import org.example.model.GuideOption;
 import org.example.model.Node;
 import org.example.model.NodeCreator;
 
 import java.util.Optional;
+import java.util.Stack;
 
 /**
  * Controls the guide page by loading a node and rendering its content and guide options.
@@ -19,6 +21,10 @@ public class GuidePageController {
     @FXML
     private VBox content;
 
+    @FXML private Button backButton;
+
+    private Optional<Node> currentNode = Optional.empty();
+    private Stack<Node> history = new Stack<>();
     private final NodeCreator nodeCreator;
 
     /**
@@ -38,19 +44,28 @@ public class GuidePageController {
      * @param nodeID ID of the node that should be shown.
      */
     public void buildPage(String nodeID) {
+
         Optional<Node> optionalNode = nodeCreator.getNode(nodeID);
         if (optionalNode.isEmpty()) {
             showError("Die Seite konnte nicht geladen werden.");
             return;
         }
+        buildPage(optionalNode.get(), true);
+    }
 
-        showNode(optionalNode.get());
+    public void buildPage(Node node, Boolean saveInHistory){
+        if (saveInHistory){
+            currentNode.ifPresent(currentNode -> history.add(currentNode));
+        }
+        showNode(node);
+        currentNode = Optional.of(node);
     }
 
     /**
      * Initializes spacing for the dynamically generated guide content.
      */
     public void initialize() {
+        backButton.setOnMouseClicked(mouseEvent -> backHistory());
         content.setSpacing(10);
     }
 
@@ -81,5 +96,13 @@ public class GuidePageController {
     private void showError(String message) {
         content.getChildren().clear();
         content.getChildren().add(new Label(message));
+    }
+
+    private void backHistory(){
+        if (history.isEmpty()){
+            SceneManager.switchToHome();
+            return;
+        }
+        buildPage(history.pop(), false);
     }
 }
