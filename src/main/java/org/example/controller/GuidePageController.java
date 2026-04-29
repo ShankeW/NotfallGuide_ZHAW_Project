@@ -65,7 +65,9 @@ public class GuidePageController {
      * Initializes spacing for the dynamically generated guide content.
      */
     public void initialize() {
-        backButton.setOnMouseClicked(mouseEvent -> backHistory());
+        if (backButton != null) {
+            backButton.setOnMouseClicked(mouseEvent -> backHistory());
+        }
         content.setSpacing(10);
     }
 
