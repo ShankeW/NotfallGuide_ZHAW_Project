@@ -11,6 +11,7 @@ import org.example.model.Node;
 import org.example.model.NodeCreator;
 
 import java.util.Optional;
+import java.util.ResourceBundle;
 import java.util.Stack;
 
 /**
@@ -18,8 +19,9 @@ import java.util.Stack;
  */
 public class GuidePageController {
 
-    @FXML
-    private VBox content;
+    @FXML private ResourceBundle resourceBundle;
+
+    @FXML private VBox content;
 
     @FXML private Button backButton;
 
@@ -77,17 +79,17 @@ public class GuidePageController {
         content.getChildren().clear();
 
         if (node.getTitle() != null) {
-            Label title = new Label(node.getTitle());
+            Label title = new Label(this.resourceBundle.getString(node.getTitle()));
             title.setStyle("-fx-font-size: 18px; -fx-font-weight: bold;");
             content.getChildren().add(title);
         }
 
         for (String contentLine : node.getContentList()) {
-            content.getChildren().add(new Label(contentLine));
+            content.getChildren().add(new Label(resourceBundle.getString(contentLine)));
         }
 
         for (GuideOption guideOption : node.getGuideOptionList()) {
-            Button button = new Button(guideOption.content());
+            Button button = new Button(resourceBundle.getString(guideOption.content()));
             button.setOnAction(event -> buildPage(guideOption.nodeID()));
             content.getChildren().add(button);
         }
@@ -104,5 +106,9 @@ public class GuidePageController {
             return;
         }
         buildPage(history.pop(), false);
+    }
+
+    public void setResourceBundle(ResourceBundle bundle){
+        this.resourceBundle = bundle;
     }
 }

@@ -32,13 +32,15 @@ public class SceneManager {
 
     public static void switchToGuide(String nodeID){
         try {
-            //ResourceBundle resource = ResourceBundle.getBundle("guide", LanguageSelector.getCurrentLocale());
-            FXMLLoader loader = new FXMLLoader(Main.class.getResource("guidepage.fxml"));
+            ResourceBundle resource = ResourceBundle.getBundle("guide", LanguageSelector.getCurrentLocale());
+            FXMLLoader loader = new FXMLLoader(Main.class.getResource("guidepage.fxml"), resource);
             Scene scene = new Scene(loader.load());
 
             stage.setScene(scene);
 
             GuidePageController guidePageController = loader.getController();
+            //Workaround
+            guidePageController.setResourceBundle(resource);
             guidePageController.buildPage(nodeID);
 
             stage.show();

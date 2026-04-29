@@ -20,7 +20,7 @@
          <Label text="NotfallGuide"/>
          <Label text="Guide Page"/>
       </VBox>
-      <Button fx:id="backButton" mnemonicParsing="false" text="guide.back"/>
+      <Button fx:id="backButton" mnemonicParsing="false" text="%guide.back"/>
    </HBox>
    <VBox fx:id="content" prefHeight="630.0" prefWidth="380.0"/>
 </VBox>
