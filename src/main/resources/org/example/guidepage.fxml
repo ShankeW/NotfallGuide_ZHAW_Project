@@ -2,18 +2,29 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="700.0" prefWidth="400.0" spacing="5.0" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.controller.GuidePageController">
+<VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="700.0" prefWidth="400.0" spacing="22.0" styleClass="app-root" stylesheets="@notfallguide.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.controller.GuidePageController">
    <children>
-      <Label text="NotfallGuide" />
-      <Label text="Guide Page" />
-      <VBox fx:id="content" prefHeight="630.0" prefWidth="380.0" />
+      <HBox alignment="CENTER_LEFT" styleClass="top-bar">
+         <children>
+            <Label styleClass="brand-label" text="NotfallGuide" />
+            <Region HBox.hgrow="ALWAYS" />
+         </children>
+      </HBox>
+      <VBox spacing="12.0" styleClass="guide-panel">
+         <children>
+            <Label maxWidth="Infinity" styleClass="page-title" text="Notfall Schritt" wrapText="true" />
+            <VBox fx:id="content" prefHeight="575.0" prefWidth="352.0" styleClass="guide-content" VBox.vgrow="ALWAYS" />
+         </children>
+      </VBox>
    </children>
    <opaqueInsets>
       <Insets />
    </opaqueInsets>
    <padding>
-      <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+      <Insets bottom="24.0" left="24.0" right="24.0" top="24.0" />
    </padding>
 </VBox>
