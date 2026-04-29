@@ -1,13 +1,13 @@
 Node;Nodeid
-Title;$NodePage1
-Content;$textid
-Option;$textid;Nodeid2
+Title;NodePage1
+Content;guide.test
+Option;textid;Nodeid2
 End;
 
 Node;Nodeid2
-Title;$NodePage2
-Content;$Node2page
-Content;$textid2
-Option;$textid;Nodeid
-Option;$textid2;Nodeid
+Title;NodePage2
+Content;Node2page
+Content;textid2
+Option;textid;Nodeid
+Option;textid2;Nodeid
 End;

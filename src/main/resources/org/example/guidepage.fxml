@@ -13,7 +13,7 @@
          <children>
             <Label styleClass="brand-label" text="NotfallGuide" />
              <Region HBox.hgrow="ALWAYS" />
-             <Button fx:id="backButton" mnemonicParsing="false" styleClass="secondary-button" text="Zurück" />
+             <Button fx:id="backButton" mnemonicParsing="false" styleClass="secondary-button" text="%guide.back" />
          </children>
       </HBox>
       <VBox spacing="12.0" styleClass="guide-panel">
