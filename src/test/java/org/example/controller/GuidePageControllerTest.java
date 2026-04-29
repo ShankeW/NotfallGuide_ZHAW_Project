@@ -2,7 +2,10 @@ package org.example.controller;
 import java.util.Optional;
 
 import javafx.application.Platform;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
+
 import org.example.IO.FileNodeCreator;
 import org.example.model.GuideOption;
 import org.example.model.Node;
@@ -15,9 +18,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.mockito.Mockito;
 
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 public class GuidePageControllerTest {
@@ -37,21 +37,30 @@ public class GuidePageControllerTest {
 
     @Test
     public void validStartNodeTest() {
+        // Initialization
         Node startNode = new Node("1");
-        startNode.setTitle("Start node title");
+        startNode.setTitle("1");
         startNode.addContent("Start node content");
         startNode.addGuideOption(new GuideOption("Start node content on the button", "2"));
         when(MockNodeCreator.getNode("1")).thenReturn(Optional.of(startNode));
+        int numChildren = 1 + startNode.getContentList().size() + startNode.getGuideOptionList().size();
+
         GPcontroller = new GuidePageController(MockNodeCreator);
         GPcontroller.setContent(new VBox());
         GPcontroller.initialize();
 
+        // Action
         GPcontroller.buildPage(startNode.getNodeID());
 
-        assertNotNull(startNode.getTitle());
-        assertNotNull(startNode.getContentList());
-        assertNotNull(startNode.getGuideOptionList());
-        assertEquals(3, GPcontroller.getContent().getChildren().size());
+        // Check
+        assertEquals(numChildren, GPcontroller.getContent().getChildren().size());
+        Label label1 = (Label) GPcontroller.getContent().getChildren().get(0);
+        Label label2 = (Label) GPcontroller.getContent().getChildren().get(1);
+        Button label3 = (Button) GPcontroller.getContent().getChildren().get(2);
+
+        assertEquals(startNode.getNodeID(), label1.getText());
+        assertEquals(startNode.getContentList().getFirst(), label2.getText());
+        assertEquals(startNode.getGuideOptionList().getFirst().content(), label3.getText());
     }
 
     @Test
