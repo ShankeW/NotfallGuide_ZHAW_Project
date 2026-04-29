@@ -82,4 +82,8 @@ public class GuidePageController {
         content.getChildren().clear();
         content.getChildren().add(new Label(message));
     }
+
+    public VBox getContent() {
+        return content;
+    }
 }
