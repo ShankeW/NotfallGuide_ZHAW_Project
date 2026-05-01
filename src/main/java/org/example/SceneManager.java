@@ -39,7 +39,7 @@ public class SceneManager {
             stage.setScene(scene);
 
             GuidePageController guidePageController = loader.getController();
-            guidePageController.buildPage(nodeID);
+            guidePageController.buildPage(nodeID, true);
 
             stage.show();
         } catch (Exception e) {

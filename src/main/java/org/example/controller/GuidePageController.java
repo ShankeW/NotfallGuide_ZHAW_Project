@@ -18,10 +18,8 @@ import java.util.Stack;
  */
 public class GuidePageController {
 
-    @FXML
-    private VBox content;
-
-    @FXML private Button backButton;
+    @FXML private VBox content;
+    @FXML private Button backButton = new Button();
 
     private Optional<Node> currentNode = Optional.empty();
     private Stack<Node> history = new Stack<>();
@@ -43,22 +41,34 @@ public class GuidePageController {
      *
      * @param nodeID ID of the node that should be shown.
      */
-    public void buildPage(String nodeID) {
+    // public void buildPage(String nodeID) {
 
+    //     Optional<Node> optionalNode = nodeCreator.getNode(nodeID);
+    //     if (optionalNode.isEmpty()) {
+    //         showError("Die Seite konnte nicht geladen werden.");
+    //         return;
+    //     }
+    //     buildPage(optionalNode.get(), true);
+    // }
+
+    // public void buildPage(Node node, Boolean saveInHistory){
+    //     if (saveInHistory){
+    //         currentNode.ifPresent(currentNode -> history.add(currentNode));
+    //     }
+    //     showNode(node);
+    //     currentNode = Optional.of(node);
+    // }
+    public void buildPage(String nodeID, boolean saveInHistory) {
         Optional<Node> optionalNode = nodeCreator.getNode(nodeID);
         if (optionalNode.isEmpty()) {
             showError("Die Seite konnte nicht geladen werden.");
             return;
         }
-        buildPage(optionalNode.get(), true);
-    }
-
-    public void buildPage(Node node, Boolean saveInHistory){
-        if (saveInHistory){
+        if (saveInHistory) {
             currentNode.ifPresent(currentNode -> history.add(currentNode));
         }
-        showNode(node);
-        currentNode = Optional.of(node);
+        showNode(optionalNode.get());
+        currentNode = optionalNode;
     }
 
     /**
@@ -67,10 +77,6 @@ public class GuidePageController {
     public void initialize() {
         backButton.setOnMouseClicked(mouseEvent -> backHistory());
         content.setSpacing(10);
-    }
-
-    void setContent(VBox content) {
-        this.content = content;
     }
 
     private void showNode(Node node) {
@@ -88,7 +94,7 @@ public class GuidePageController {
 
         for (GuideOption guideOption : node.getGuideOptionList()) {
             Button button = new Button(guideOption.content());
-            button.setOnAction(event -> buildPage(guideOption.nodeID()));
+            button.setOnAction(event -> buildPage(guideOption.nodeID(), true));
             content.getChildren().add(button);
         }
     }
@@ -103,6 +109,18 @@ public class GuidePageController {
             SceneManager.switchToHome();
             return;
         }
-        buildPage(history.pop(), false);
+        buildPage(history.pop().getNodeID(), false);
+    }
+
+    public VBox getContent() {
+        return content;
+    }
+
+    void setContent(VBox content) {
+        this.content = content;
+    }
+
+    public void addHistory(Node node) {
+        history.add(node);
     }
 }
