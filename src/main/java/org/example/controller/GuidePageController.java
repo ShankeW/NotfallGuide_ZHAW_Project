@@ -1,5 +1,7 @@
 package org.example.controller;
 
+import org.example.AppConstants;
+
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -29,7 +31,7 @@ public class GuidePageController {
      * Creates a guide page controller that reads nodes from the default node resource file.
      */
     public GuidePageController() {
-        this(new FileNodeCreator("src/main/resources/nodes.csv"));
+        this(new FileNodeCreator(AppConstants.NODE_FILE_PATH));
     }
 
     GuidePageController(NodeCreator nodeCreator) {
@@ -40,24 +42,8 @@ public class GuidePageController {
      * Builds the guide page for the given node ID.
      *
      * @param nodeID ID of the node that should be shown.
+     * @param saveInHistory Whether the current node should be saved in the history stack for back navigation.
      */
-    // public void buildPage(String nodeID) {
-
-    //     Optional<Node> optionalNode = nodeCreator.getNode(nodeID);
-    //     if (optionalNode.isEmpty()) {
-    //         showError("Die Seite konnte nicht geladen werden.");
-    //         return;
-    //     }
-    //     buildPage(optionalNode.get(), true);
-    // }
-
-    // public void buildPage(Node node, Boolean saveInHistory){
-    //     if (saveInHistory){
-    //         currentNode.ifPresent(currentNode -> history.add(currentNode));
-    //     }
-    //     showNode(node);
-    //     currentNode = Optional.of(node);
-    // }
     public void buildPage(String nodeID, boolean saveInHistory) {
         Optional<Node> optionalNode = nodeCreator.getNode(nodeID);
         if (optionalNode.isEmpty()) {
