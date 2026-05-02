@@ -102,11 +102,8 @@ public class GuidePageController {
         return content;
     }
 
-    void setContent(VBox content) {
+    public void setContent(VBox content) {
         this.content = content;
     }
 
-    public void addHistory(Node node) {
-        history.add(node);
-    }
 }
