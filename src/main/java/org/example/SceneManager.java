@@ -4,9 +4,9 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 import org.example.controller.GuidePageController;
-import org.example.controller.HomePageController;
 import org.example.model.LanguageSelector;
 
+import java.io.IOException;
 import java.util.ResourceBundle;
 
 public class SceneManager {
@@ -43,7 +43,7 @@ public class SceneManager {
             guidePageController.buildPage(nodeID, true);
 
             stage.show();
-        } catch (Exception e) {
+        } catch (IOException e) {
             System.out.println("Failed to load FXML resource: " + e.getMessage());
         }
         stage.show();//load main window

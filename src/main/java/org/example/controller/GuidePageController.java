@@ -12,9 +12,7 @@ import org.example.model.GuideOption;
 import org.example.model.Node;
 import org.example.model.NodeCreator;
 
-import java.util.Optional;
-import java.util.ResourceBundle;
-import java.util.Stack;
+import java.util.*;
 
 /**
  * Controls the guide page by loading a node and rendering its content and guide options.
@@ -73,19 +71,31 @@ public class GuidePageController {
         content.getChildren().clear();
 
         if (node.getTitle() != null) {
-            Label title = new Label(this.resourceBundle.getString(node.getTitle()));
+            Label title = new Label(getResourceString(node.getTitle()));
             title.setStyle("-fx-font-size: 18px; -fx-font-weight: bold;");
             content.getChildren().add(title);
         }
 
         for (String contentLine : node.getContentList()) {
-            content.getChildren().add(new Label(resourceBundle.getString(contentLine)));
+            content.getChildren().add(new Label(getResourceString(contentLine)));
         }
 
         for (GuideOption guideOption : node.getGuideOptionList()) {
-            Button button = new Button(resourceBundle.getString(guideOption.content()));
+            Button button = new Button(getResourceString(guideOption.content()));
             button.setOnAction(event -> buildPage(guideOption.nodeID(), true));
             content.getChildren().add(button);
+        }
+    }
+
+    private String getResourceString(String resourceID){
+        try{
+            String resourceString = this.resourceBundle.getString(resourceID);
+            if (resourceString.isBlank()){
+                return resourceID;
+            }
+            return resourceString;
+        } catch (NullPointerException | MissingResourceException e){
+            return resourceID;
         }
     }
 
