@@ -124,5 +124,5 @@ public class GuidePageControllerTest {
         Label message = (Label) content.getChildren().get(0);
         assertEquals("Die Seite konnte nicht geladen werden.", message.getText());
     }
-    
+  
 }
