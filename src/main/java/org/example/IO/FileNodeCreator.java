@@ -10,16 +10,15 @@ import java.util.Optional;
 /**
  * Creates Nodes based on a given File.
  * File Content follows the given rules:
- *      Files are csv with Semicolon: ';' delimiters.
- *      The First Element of a Line is used as a Marker.
- *          Node; defines a Node that can be created. the second Element must be a unique NodeID.
- *              A node will only be created if it is found in the file.
- *              When a Node with the given NodeID is found, its content will begin to be read.
- *          Title; defines Text to be a Nodes title. the second Element is the text.
- *          Content; defines Text to be added to a Node. the other Elements on the line will be added to the content list.
- *          Option; defines a GuideOption Record to be added to a Node. the second element is its content, the third a NodeID.
- *          End; defines the end of a Node. The File Reader will stop looking for more content when this marker has been found.
- *
+ *  - Files are csv with Semicolon: ';' delimiters.
+ *  - The First Element of a Line is used as a Marker.
+ *  - Node; defines a Node that can be created. the second Element must be a unique NodeID.
+ *    A node will only be created if it is found in the file.
+ *    When a Node with the given NodeID is found, its content will begin to be read.
+ *  - Title; defines Text to be a Nodes title. the second Element is the text.
+ *  - Content; defines Text to be added to a Node. the other Elements on the line will be added to the content list.
+ *  - Option; defines a GuideOption Record to be added to a Node. the second element is its content, the third a NodeID.
+ *  - End; defines the end of a Node. The File Reader will stop looking for more content when this marker has been found.
  */
 public class FileNodeCreator implements NodeCreator {
 
@@ -57,7 +56,7 @@ public class FileNodeCreator implements NodeCreator {
             Node newNode = buildNode(reader, nodeID);
             reader.close();
             return Optional.of(newNode);
-        } catch (Exception e){
+        } catch (IOException e){
             return Optional.empty();
         }
     }

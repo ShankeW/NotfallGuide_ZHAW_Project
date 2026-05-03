@@ -1,159 +1,128 @@
 package org.example.controller;
+import java.util.Optional;
+
+import org.example.IO.FileNodeCreator;
+import org.example.model.GuideOption;
+import org.example.model.Node;
+import org.example.model.NodeCreator;
 
 import javafx.application.Platform;
-import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
-import org.example.model.GuideOption;
-import org.example.model.NodeCreator;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Test;
 
-import java.util.Map;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import org.mockito.Mockito;
+import static org.mockito.Mockito.when;
+
 import java.util.Optional;
 import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.atomic.AtomicReference;
+import java.util.concurrent.TimeUnit;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+public class GuidePageControllerTest {
 
-class GuidePageControllerTest {
-
-    private static final String ERROR_TEXT = "Die Seite konnte nicht geladen werden.";
+    NodeCreator MockNodeCreator;
+    GuidePageController GPcontroller;
 
     @BeforeAll
-    static void startJavaFx() throws InterruptedException {
-        CountDownLatch latch = new CountDownLatch(1);
-        Platform.startup(latch::countDown);
-        latch.await();
+    public static void initJavaFX() {
+        Platform.startup(() -> {});
+    }
+
+    @BeforeEach
+    public void setup() {
+        MockNodeCreator = Mockito.mock(FileNodeCreator.class);
+        GPcontroller = new GuidePageController(MockNodeCreator);
+        GPcontroller.setContent(new VBox());
+        GPcontroller.initialize();
     }
 
     @Test
-    void gp01_buildPage_existingNode_showsTitleContentAndOptions() throws Exception {
-        runOnFxThread(() -> {
-            ControllerFixture fixture = createControllerFixture();
-            fixture.controller().buildPage("start");
+    public void validStartNodeTest() {
+        Node startNode = new Node("2");
+        startNode.setTitle("2");
+        startNode.addContent("Start node content");
+        startNode.addGuideOption(new GuideOption("Start node content on the button", "2"));
+        when(MockNodeCreator.getNode("2")).thenReturn(Optional.of(startNode));
+        int numChildren = 1 + startNode.getContentList().size() + startNode.getGuideOptionList().size(); // 1 = title
+        VBox content = GPcontroller.getContent();
 
-            assertEquals("Start title", getLabelText(fixture.content(), 0));
-            assertEquals("Start content", getLabelText(fixture.content(), 1));
-            assertEquals("Weiter", getButtonText(fixture.content(), 2));
-        });
+        GPcontroller.buildPage(startNode.getNodeID(), true);
+
+        assertEquals(numChildren, content.getChildren().size());
+        Label label1 = (Label) content.getChildren().get(0);
+        Label label2 = (Label) content.getChildren().get(1);
+        Button label3 = (Button) content.getChildren().get(2);
+        assertEquals(startNode.getNodeID(), label1.getText());
+        assertEquals(startNode.getContentList().getFirst(), label2.getText());
+        assertEquals(startNode.getGuideOptionList().getFirst().content(), label3.getText());
     }
 
     @Test
-    void gp02_buildPage_validGuideOption_loadsTargetNode() throws Exception {
-        runOnFxThread(() -> {
-            ControllerFixture fixture = createControllerFixture();
-            fixture.controller().buildPage("start");
+    public void validDestinationNodeTest() {
+        Node startNode = new Node("1");
+        startNode.setTitle("1");
+        startNode.addContent("Line");
+        startNode.addGuideOption(new GuideOption("Next", "2"));
+        Node nextNode = new Node("2");
+        nextNode.setTitle("Next Title");
+        nextNode.addContent("Next content");
+        when(MockNodeCreator.getNode("1")).thenReturn(Optional.of(startNode));
+        when(MockNodeCreator.getNode("2")).thenReturn(Optional.of(nextNode));
 
-            Button nextButton = (Button) fixture.content().getChildren().get(2);
-            nextButton.fire();
+        GPcontroller.buildPage("1", false);
 
-            assertEquals("Target title", getLabelText(fixture.content(), 0));
-        });
+        Button button = (Button) GPcontroller.getContent().getChildren().get(2);
+        button.fire(); // Simulate button click
+        Label title = (Label) GPcontroller.getContent().getChildren().get(0);
+        assertEquals("Next Title", title.getText());
     }
 
     @Test
-    void gp03_buildPage_unknownNode_showsErrorMessage() throws Exception {
-        runOnFxThread(() -> {
-            ControllerFixture fixture = createControllerFixture();
-            fixture.controller().buildPage("missing");
+    public void unknownNodeIDReturnsErrorInfoTest() {
+        when(MockNodeCreator.getNode("missing")).thenReturn(Optional.empty());
 
-            assertEquals(ERROR_TEXT, getLabelText(fixture.content(), 0));
-        });
+        GPcontroller.buildPage("missing", true);
+
+        VBox content = GPcontroller.getContent();
+        assertEquals(1, content.getChildren().size());
+        Label message = (Label) content.getChildren().get(0);
+        assertEquals("Die Seite konnte nicht geladen werden.", message.getText());
     }
 
     @Test
-    void gp04_buildPage_emptyNodeId_showsErrorMessage() throws Exception {
-        runOnFxThread(() -> {
-            ControllerFixture fixture = createControllerFixture();
-            fixture.controller().buildPage("");
+    public void emptyNodeIDReturnsErrorInfotTest() {
+        when(MockNodeCreator.getNode("")).thenReturn(Optional.empty());
 
-            assertEquals(ERROR_TEXT, getLabelText(fixture.content(), 0));
-        });
+        GPcontroller.buildPage("", false);
+
+        VBox content = GPcontroller.getContent();
+        assertEquals(1, content.getChildren().size());
+        Label message = (Label) content.getChildren().get(0);
+        assertEquals("Die Seite konnte nicht geladen werden.", message.getText());
     }
 
     @Test
-    void gp05_buildPage_guideOptionWithMissingTarget_showsErrorMessage() throws Exception {
-        runOnFxThread(() -> {
-            ControllerFixture fixture = createControllerFixture();
-            fixture.controller().buildPage("broken");
+    public void guideOptionPointsToUnknownTargetNodeTest() throws InterruptedException {
+        Node startNode = new Node("1");
+        startNode.setTitle("1");
+        startNode.addContent("Line");
+        startNode.addGuideOption(new GuideOption("Next", ""));
+        when(MockNodeCreator.getNode("1")).thenReturn(Optional.of(startNode));
+        when(MockNodeCreator.getNode("")).thenReturn(Optional.empty());
 
-            Button brokenButton = (Button) fixture.content().getChildren().get(0);
-            brokenButton.fire();
+        GPcontroller.buildPage("1", false);
+        Button button = (Button) GPcontroller.getContent().getChildren().get(2);
+        button.fire();
 
-            assertEquals(ERROR_TEXT, getLabelText(fixture.content(), 0));
-        });
+        VBox content = GPcontroller.getContent();
+        assertEquals(1, content.getChildren().size());
+        Label message = (Label) content.getChildren().get(0);
+        assertEquals("Die Seite konnte nicht geladen werden.", message.getText());
     }
-
-    private static ControllerFixture createControllerFixture() {
-        VBox content = new VBox();
-        GuidePageController controller = new GuidePageController(createNodeCreator());
-        controller.setContent(content);
-        controller.initialize();
-        return new ControllerFixture(controller, content);
-    }
-
-    private static NodeCreator createNodeCreator() {
-        org.example.model.Node start = new org.example.model.Node("start");
-        start.setTitle("Start title");
-        start.addContent("Start content");
-        start.addGuideOption(new GuideOption("Weiter", "target"));
-
-        org.example.model.Node target = new org.example.model.Node("target");
-        target.setTitle("Target title");
-        target.addContent("Target content");
-
-        org.example.model.Node broken = new org.example.model.Node("broken");
-        broken.addGuideOption(new GuideOption("Kaputter Pfad", "missing"));
-
-        Map<String, org.example.model.Node> nodes = Map.of(
-                start.getNodeID(), start,
-                target.getNodeID(), target,
-                broken.getNodeID(), broken
-        );
-
-        return nodeID -> Optional.ofNullable(nodes.get(nodeID));
-    }
-
-    private static String getLabelText(VBox content, int index) {
-        Node node = content.getChildren().get(index);
-        assertTrue(node instanceof Label);
-        return ((Label) node).getText();
-    }
-
-    private static String getButtonText(VBox content, int index) {
-        Node node = content.getChildren().get(index);
-        assertTrue(node instanceof Button);
-        return ((Button) node).getText();
-    }
-
-    private static void runOnFxThread(ThrowingRunnable runnable) throws Exception {
-        AtomicReference<Exception> exception = new AtomicReference<>();
-        CountDownLatch latch = new CountDownLatch(1);
-
-        Platform.runLater(() -> {
-            try {
-                runnable.run();
-            } catch (Exception caughtException) {
-                exception.set(caughtException);
-            } finally {
-                latch.countDown();
-            }
-        });
-
-        latch.await();
-
-        if (exception.get() != null) {
-            throw exception.get();
-        }
-    }
-
-    private interface ThrowingRunnable {
-        void run() throws Exception;
-    }
-
-    private record ControllerFixture(GuidePageController controller, VBox content) {
-    }
+  
 }

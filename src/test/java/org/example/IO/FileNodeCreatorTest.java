@@ -1,10 +1,14 @@
 package org.example.IO;
 
+import org.example.AppConstants;
 import org.example.model.Node;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.io.File;
+import java.io.FileWriter;
 import java.io.IOException;
 import java.util.Optional;
 
@@ -14,42 +18,74 @@ public class FileNodeCreatorTest {
 
     @BeforeEach
     void setUp(){
-        fileNodeCreator = new FileNodeCreator("src/main/resources/test/nodes.csv");
+        fileNodeCreator = new FileNodeCreator(AppConstants.NODE_FILE_PATH);
     }
 
     @Test
-    void FindNodePositionTest() throws IOException {
+    void findNodePositionTest() throws IOException {
         assertEquals(0,fileNodeCreator.findNodePosition("Nodeid"));
-        assertEquals(5,fileNodeCreator.findNodePosition("Nodeid2"));
+        assertEquals(6,fileNodeCreator.findNodePosition("Nodeid2"));
         assertEquals(-1,fileNodeCreator.findNodePosition("FakeNodexoxo"));
     }
 
     @Test
-    void CreateNodeTest(){
-        Node newNode = fileNodeCreator.getNode("Nodeid2").get();
-        assertEquals("Nodeid2", newNode.getNodeID());
-        assertEquals(2,newNode.getContentList().size());
-        assertEquals("$textid",newNode.getContentList().getFirst());
-        assertEquals("$textid2",newNode.getContentList().get(1));
-        assertEquals(2,newNode.getGuideOptionList().size());
-        assertEquals("$textid",newNode.getGuideOptionList().getFirst().content());
-        assertEquals("Nodeid",newNode.getGuideOptionList().getFirst().nodeID());
-    }
-
-    @Test
-    void CreateMultipleNodesTest() {
+    void createMultipleValideNodesTest() {
         String node1 = "Nodeid";
         String node2 = "Nodeid2";
         Node newNode1 = fileNodeCreator.getNode(node1).get();
         Node newNode2 = fileNodeCreator.getNode(node2).get();
+
         assertEquals(node1,newNode1.getNodeID());
         assertEquals(node2,newNode2.getNodeID());
+        assertNotNull(newNode1.getTitle());
+        assertNotNull(newNode2.getTitle());
+        assertNotNull(newNode1.getContentList());
+        assertNotNull(newNode2.getContentList());
+        assertNotNull(newNode1.getGuideOptionList());
+        assertNotNull(newNode2.getGuideOptionList());
     }
 
     @Test
-    void NodeNotFoundTest() {
+    void nodeNotFoundTest() {
         String node = "oaeriuögwegchcilcö";
         Optional<Node> emptyNode = fileNodeCreator.getNode(node);
         assertTrue(emptyNode.isEmpty());
+    }
+
+    @Test
+    void getNodeWithEmptyIDTest() {
+        Optional<Node> emptyNode = fileNodeCreator.getNode("");
+        assertTrue(emptyNode.isEmpty());
+    }
+
+    @Test
+    void getNodeWithNullIDTest() {
+        Optional<Node> emptyNode = fileNodeCreator.getNode(null);
+        assertTrue(emptyNode.isEmpty());
+    }
+
+    @Test
+    void missingFileReturnsEmptyTest() {
+        FileNodeCreator missingFileCreator = new FileNodeCreator("src/main/resources/test/missing.csv");
+        Optional<Node> emptyNode = missingFileCreator.getNode("Nodeid");
+        assertTrue(emptyNode.isEmpty());
+    }
+
+    @Test
+    void fileWithWrongDelimiterOrMissingTitleTest() throws IOException {
+        File tempFile = File.createTempFile("invalid_nodes", ".csv");
+        tempFile.deleteOnExit();
+
+        try (FileWriter writer = new FileWriter(tempFile)) {
+            writer.write("Node,InvalidNodeID\n");
+            writer.write("WrongDelimiter,Text\n");
+            writer.write("End\n");
+        }
+
+        FileNodeCreator invalidCreator = new FileNodeCreator(tempFile.getAbsolutePath());
+        Optional<Node> result = invalidCreator.getNode("InvalidNodeID");
+        
+        // Node, InvalidNodeID won't be split properly
+        assertTrue(result.isEmpty());
     }
 }

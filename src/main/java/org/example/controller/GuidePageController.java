@@ -1,5 +1,7 @@
 package org.example.controller;
 
+import org.example.AppConstants;
+
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -10,20 +12,16 @@ import org.example.model.GuideOption;
 import org.example.model.Node;
 import org.example.model.NodeCreator;
 
-import java.util.Optional;
-import java.util.ResourceBundle;
-import java.util.Stack;
+import java.util.*;
 
 /**
  * Controls the guide page by loading a node and rendering its content and guide options.
  */
 public class GuidePageController {
 
-    @FXML private ResourceBundle resourceBundle;
-
     @FXML private VBox content;
-
-    @FXML private Button backButton;
+    @FXML private Button backButton = new Button();
+    @FXML private ResourceBundle resourceBundle;
 
     private Optional<Node> currentNode = Optional.empty();
     private Stack<Node> history = new Stack<>();
@@ -33,7 +31,7 @@ public class GuidePageController {
      * Creates a guide page controller that reads nodes from the default node resource file.
      */
     public GuidePageController() {
-        this(new FileNodeCreator("src/main/resources/nodes.csv"));
+        this(new FileNodeCreator(AppConstants.NODE_FILE_PATH));
     }
 
     GuidePageController(NodeCreator nodeCreator) {
@@ -44,23 +42,19 @@ public class GuidePageController {
      * Builds the guide page for the given node ID.
      *
      * @param nodeID ID of the node that should be shown.
+     * @param saveInHistory Whether the current node should be saved in the history stack for back navigation.
      */
-    public void buildPage(String nodeID) {
-
+    public void buildPage(String nodeID, boolean saveInHistory) {
         Optional<Node> optionalNode = nodeCreator.getNode(nodeID);
         if (optionalNode.isEmpty()) {
             showError("Die Seite konnte nicht geladen werden.");
             return;
         }
-        buildPage(optionalNode.get(), true);
-    }
-
-    public void buildPage(Node node, Boolean saveInHistory){
-        if (saveInHistory){
+        if (saveInHistory) {
             currentNode.ifPresent(currentNode -> history.add(currentNode));
         }
-        showNode(node);
-        currentNode = Optional.of(node);
+        showNode(optionalNode.get());
+        currentNode = optionalNode;
     }
 
     /**
@@ -73,27 +67,35 @@ public class GuidePageController {
         content.setSpacing(10);
     }
 
-    void setContent(VBox content) {
-        this.content = content;
-    }
-
     private void showNode(Node node) {
         content.getChildren().clear();
 
         if (node.getTitle() != null) {
-            Label title = new Label(this.resourceBundle.getString(node.getTitle()));
+            Label title = new Label(getResourceString(node.getTitle()));
             title.setStyle("-fx-font-size: 18px; -fx-font-weight: bold;");
             content.getChildren().add(title);
         }
 
         for (String contentLine : node.getContentList()) {
-            content.getChildren().add(new Label(resourceBundle.getString(contentLine)));
+            content.getChildren().add(new Label(getResourceString(contentLine)));
         }
 
         for (GuideOption guideOption : node.getGuideOptionList()) {
-            Button button = new Button(resourceBundle.getString(guideOption.content()));
-            button.setOnAction(event -> buildPage(guideOption.nodeID()));
+            Button button = new Button(getResourceString(guideOption.content()));
+            button.setOnAction(event -> buildPage(guideOption.nodeID(), true));
             content.getChildren().add(button);
+        }
+    }
+
+    private String getResourceString(String resourceID){
+        try{
+            String resourceString = this.resourceBundle.getString(resourceID);
+            if (resourceString.isBlank()){
+                return resourceID;
+            }
+            return resourceString;
+        } catch (NullPointerException | MissingResourceException e){
+            return resourceID;
         }
     }
 
@@ -107,7 +109,15 @@ public class GuidePageController {
             SceneManager.switchToHome();
             return;
         }
-        buildPage(history.pop(), false);
+        buildPage(history.pop().getNodeID(), false);
+    }
+
+    public VBox getContent() {
+        return content;
+    }
+
+    public void setContent(VBox content) {
+        this.content = content;
     }
 
     public void setResourceBundle(ResourceBundle bundle){
