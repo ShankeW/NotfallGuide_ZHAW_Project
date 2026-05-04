@@ -14,7 +14,7 @@
       stylesheets="@notfallguide.css"
       xmlns="http://javafx.com/javafx/25"
       xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="org.example.controller.HomePageController">
+      fx:controller="ch.notfallguide.controller.HomePageController">
 
     <children>
         <HBox alignment="CENTER_LEFT" styleClass="top-bar">

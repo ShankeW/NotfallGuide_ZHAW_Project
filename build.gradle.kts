@@ -30,7 +30,7 @@ javafx {
 }
 
 application {
-    mainClass = "org.example.Main"
+    mainClass = "ch.notfallguide.NotfallGuide"
 }
 
 java {
