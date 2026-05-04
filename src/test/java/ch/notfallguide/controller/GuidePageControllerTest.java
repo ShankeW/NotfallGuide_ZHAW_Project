@@ -1,10 +1,10 @@
-package org.example.controller;
+package ch.notfallguide.controller;
 import java.util.Optional;
 
-import org.example.IO.FileNodeCreator;
-import org.example.model.GuideOption;
-import org.example.model.Node;
-import org.example.model.NodeCreator;
+import ch.notfallguide.IO.FileNodeCreator;
+import ch.notfallguide.model.GuideOption;
+import ch.notfallguide.model.Node;
+import ch.notfallguide.model.NodeCreator;
 
 import javafx.application.Platform;
 import javafx.scene.control.Button;
@@ -18,10 +18,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.mockito.Mockito;
 import static org.mockito.Mockito.when;
-
-import java.util.Optional;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.TimeUnit;
 
 public class GuidePageControllerTest {
 
@@ -90,7 +86,7 @@ public class GuidePageControllerTest {
 
         VBox content = GPcontroller.getContent();
         assertEquals(1, content.getChildren().size());
-        Label message = (Label) content.getChildren().get(0);
+        Label message = (Label) content.getChildren().getFirst();
         assertEquals("Die Seite konnte nicht geladen werden.", message.getText());
     }
 
@@ -102,12 +98,12 @@ public class GuidePageControllerTest {
 
         VBox content = GPcontroller.getContent();
         assertEquals(1, content.getChildren().size());
-        Label message = (Label) content.getChildren().get(0);
+        Label message = (Label) content.getChildren().getFirst();
         assertEquals("Die Seite konnte nicht geladen werden.", message.getText());
     }
 
     @Test
-    public void guideOptionPointsToUnknownTargetNodeTest() throws InterruptedException {
+    public void guideOptionPointsToUnknownTargetNodeTest() {
         Node startNode = new Node("1");
         startNode.setTitle("1");
         startNode.addContent("Line");
@@ -121,7 +117,7 @@ public class GuidePageControllerTest {
 
         VBox content = GPcontroller.getContent();
         assertEquals(1, content.getChildren().size());
-        Label message = (Label) content.getChildren().get(0);
+        Label message = (Label) content.getChildren().getFirst();
         assertEquals("Die Seite konnte nicht geladen werden.", message.getText());
     }
   

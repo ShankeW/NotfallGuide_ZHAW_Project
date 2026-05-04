@@ -1,8 +1,9 @@
-package org.example.IO;
+package ch.notfallguide.IO;
 
-import org.example.model.GuideOption;
-import org.example.model.Node;
-import org.example.model.NodeCreator;
+import ch.notfallguide.AppConstants;
+import ch.notfallguide.model.GuideOption;
+import ch.notfallguide.model.Node;
+import ch.notfallguide.model.NodeCreator;
 
 import java.io.*;
 import java.util.Optional;
@@ -23,7 +24,6 @@ import java.util.Optional;
 public class FileNodeCreator implements NodeCreator {
 
     private final File nodeFile;
-    private final String delimiter = ";";
 
     /**
      * Creates a new FileNodeCreator.
@@ -43,13 +43,13 @@ public class FileNodeCreator implements NodeCreator {
         BufferedReader reader;
         try {
             reader = new BufferedReader(new FileReader(nodeFile));
-            int nodePosition = findNodePosition(nodeID);
-            if (nodePosition < 0){
+            Optional<Integer> nodePosition = findNodePosition(nodeID);
+            if (nodePosition.isEmpty()){
                 return Optional.empty();
             }
 
             // Skips to line after first Node position
-            for (int i = 0; i <= nodePosition; i++) {
+            for (int i = 0; i <= nodePosition.get(); i++) {
                 reader.readLine();
             }
 
@@ -66,25 +66,26 @@ public class FileNodeCreator implements NodeCreator {
         String currentLine;
 
         contentLoop: while ((currentLine = reader.readLine()) != null) {
-            String[] stringList = getLineAsArray(currentLine);
+            String[] currentLineContentArray = getLineAsArray(currentLine);
 
-            switch (stringList[0]) {
+            switch (currentLineContentArray[0]) {
                 case "Title":
-                    newNode.setTitle(stringList[1]);
+                    newNode.setTitle(currentLineContentArray[1]);
                     break;
 
                 case "Content":
-                    for (int i = 1; i < stringList.length; i++) {
-                        newNode.addContent(stringList[i]);
+                    for (int i = 1; i < currentLineContentArray.length; i++) {
+                        newNode.addContent(currentLineContentArray[i]);
                     }
                     break;
 
                 case "Option":
-                    GuideOption guideOption = new GuideOption(stringList[1], stringList[2]);
+                    GuideOption guideOption = new GuideOption(currentLineContentArray[1], currentLineContentArray[2]);
                     newNode.addGuideOption(guideOption);
                     break;
 
                 case "End":
+                default:
                     break contentLoop;
             }
         }
@@ -97,7 +98,7 @@ public class FileNodeCreator implements NodeCreator {
      * @return if found, returns the Index of the Node; otherwise returns -1.
      * @throws IOException if file cannot be read by File Reader.
      */
-    public int findNodePosition(String nodeID) throws IOException {
+    public Optional<Integer> findNodePosition(String nodeID) throws IOException {
         BufferedReader reader = new BufferedReader(new FileReader(nodeFile));
         String currentLine;
         int currentPosition = 0;
@@ -106,16 +107,16 @@ public class FileNodeCreator implements NodeCreator {
             String[] stringList = getLineAsArray(currentLine);
             if (stringList[0].equals("Node") && stringList[1].equals(nodeID)) {
                 reader.close();
-                return currentPosition;
+                return Optional.of(currentPosition);
             }
             currentPosition++;
         }
 
         reader.close();
-        return -1;
+        return Optional.empty();
     }
 
     private String[] getLineAsArray(String fileLine) {
-        return fileLine.split(delimiter, 0);
+        return fileLine.split(AppConstants.DELIMITER, 0);
     }
 }

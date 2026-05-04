@@ -1,4 +1,4 @@
-package org.example.model;
+package ch.notfallguide.model;
 
 import java.util.Optional;
 

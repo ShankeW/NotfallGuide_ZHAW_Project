@@ -1,7 +1,7 @@
-package org.example.IO;
+package ch.notfallguide.IO;
 
-import org.example.AppConstants;
-import org.example.model.Node;
+import ch.notfallguide.AppConstants;
+import ch.notfallguide.model.Node;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -23,17 +23,25 @@ public class FileNodeCreatorTest {
 
     @Test
     void findNodePositionTest() throws IOException {
-        assertEquals(0,fileNodeCreator.findNodePosition("Nodeid"));
-        assertEquals(6,fileNodeCreator.findNodePosition("Nodeid2"));
-        assertEquals(-1,fileNodeCreator.findNodePosition("FakeNodexoxo"));
+        assertEquals(Optional.of(0),fileNodeCreator.findNodePosition("Nodeid"));
+        assertEquals(Optional.of(6),fileNodeCreator.findNodePosition("Nodeid2"));
+        assertEquals(Optional.empty(),fileNodeCreator.findNodePosition("FakeNodexoxo"));
     }
 
     @Test
     void createMultipleValideNodesTest() {
         String node1 = "Nodeid";
         String node2 = "Nodeid2";
-        Node newNode1 = fileNodeCreator.getNode(node1).get();
-        Node newNode2 = fileNodeCreator.getNode(node2).get();
+
+        Optional<Node> optionalNode1 = fileNodeCreator.getNode(node1);
+        Optional<Node> optionalNode2 = fileNodeCreator.getNode(node2);
+
+        if (optionalNode1.isEmpty() || optionalNode2.isEmpty()){
+            fail();
+        }
+
+        Node newNode1 = optionalNode1.get();
+        Node newNode2 = optionalNode2.get();
 
         assertEquals(node1,newNode1.getNodeID());
         assertEquals(node2,newNode2.getNodeID());
