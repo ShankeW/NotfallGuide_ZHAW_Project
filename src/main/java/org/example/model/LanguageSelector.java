@@ -31,6 +31,10 @@ public class LanguageSelector {
 
     }
 
+    public static List<Locale> getSupportedLanguages(){
+        return supportedLocales;
+    }
+
     public static Locale getCurrentLocale() {
         return currentLocale;
     }

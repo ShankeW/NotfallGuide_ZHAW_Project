@@ -7,8 +7,9 @@
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
+<?import javafx.scene.control.MenuButton?>
 <VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity"
-      prefHeight="700.0" prefWidth="400.0" spacing="28.0"
+      prefHeight="700.0" prefWidth="400.0" spacing="22.0"
       styleClass="app-root"
       stylesheets="@notfallguide.css"
       xmlns="http://javafx.com/javafx/25"
@@ -20,7 +21,7 @@
             <children>
                 <Label styleClass="brand-label" text="NotfallGuide" />
                 <Region HBox.hgrow="ALWAYS" />
-                <Button fx:id="languageButton" styleClass="secondary-button" text="%home.language"/>
+                <MenuButton fx:id="languageMenuButton" styleClass="secondary-button" text="%home.language"/>
             </children>
         </HBox>
 
@@ -43,6 +44,6 @@
     </opaqueInsets>
 
     <padding>
-        <Insets bottom="24.0" left="24.0" right="24.0" top="24.0" />
+        <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
     </padding>
 </VBox>
