@@ -5,6 +5,7 @@
 
 .top-bar {
     -fx-spacing: 12px;
+    -fx-min-height: 50px;
 }
 
 .brand-label {
@@ -80,6 +81,10 @@
     -fx-background-color: #ffffff;
     -fx-border-color: #e2e8f0;
     -fx-padding: 8px 12px;
+}
+
+.menu-button-item {
+    -fx-padding: 5 95 5 5;
 }
 
 .guide-content {
