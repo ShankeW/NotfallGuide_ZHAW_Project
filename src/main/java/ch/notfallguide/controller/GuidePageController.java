@@ -51,7 +51,7 @@ public class GuidePageController {
     public void buildPage(String nodeID, boolean saveInHistory) {
         Optional<Node> optionalNode = nodeCreator.getNode(nodeID);
         if (optionalNode.isEmpty()) {
-            showError(resourceBundle.getString("guide.error"));
+            showError(getResourceString("guide.error"));
             return;
         }
         if (saveInHistory) {

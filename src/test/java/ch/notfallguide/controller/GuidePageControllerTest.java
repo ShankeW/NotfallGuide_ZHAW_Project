@@ -1,5 +1,6 @@
 package ch.notfallguide.controller;
 import java.util.Optional;
+import java.util.ResourceBundle;
 
 import ch.notfallguide.IO.FileNodeCreator;
 import ch.notfallguide.model.GuideOption;
@@ -82,24 +83,26 @@ public class GuidePageControllerTest {
     public void unknownNodeIDReturnsErrorInfoTest() {
         when(MockNodeCreator.getNode("missing")).thenReturn(Optional.empty());
 
+        GPcontroller.setResourceBundle(ResourceBundle.getBundle("guide"));
         GPcontroller.buildPage("missing", true);
 
         VBox content = GPcontroller.getContent();
         assertEquals(1, content.getChildren().size());
         Label message = (Label) content.getChildren().getFirst();
-        assertEquals("Die Seite konnte nicht geladen werden.", message.getText());
+        assertEquals(ResourceBundle.getBundle("guide").getString("guide.error"), message.getText());
     }
 
     @Test
     public void emptyNodeIDReturnsErrorInfotTest() {
         when(MockNodeCreator.getNode("")).thenReturn(Optional.empty());
 
+        GPcontroller.setResourceBundle(ResourceBundle.getBundle("guide"));
         GPcontroller.buildPage("", false);
 
         VBox content = GPcontroller.getContent();
         assertEquals(1, content.getChildren().size());
         Label message = (Label) content.getChildren().getFirst();
-        assertEquals("Die Seite konnte nicht geladen werden.", message.getText());
+        assertEquals(ResourceBundle.getBundle("guide").getString("guide.error"), message.getText());
     }
 
     @Test
@@ -111,6 +114,7 @@ public class GuidePageControllerTest {
         when(MockNodeCreator.getNode("1")).thenReturn(Optional.of(startNode));
         when(MockNodeCreator.getNode("")).thenReturn(Optional.empty());
 
+        GPcontroller.setResourceBundle(ResourceBundle.getBundle("guide"));
         GPcontroller.buildPage("1", false);
         Button button = (Button) GPcontroller.getContent().getChildren().get(2);
         button.fire();
@@ -118,7 +122,7 @@ public class GuidePageControllerTest {
         VBox content = GPcontroller.getContent();
         assertEquals(1, content.getChildren().size());
         Label message = (Label) content.getChildren().getFirst();
-        assertEquals("Die Seite konnte nicht geladen werden.", message.getText());
+        assertEquals(ResourceBundle.getBundle("guide").getString("guide.error"), message.getText());
     }
   
 }

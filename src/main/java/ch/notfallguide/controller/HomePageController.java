@@ -5,6 +5,7 @@ import javafx.scene.control.*;
 import ch.notfallguide.SceneManager;
 import ch.notfallguide.LanguageSelector;
 
+import java.util.Locale;
 import java.util.ResourceBundle;
 
 public class HomePageController {
