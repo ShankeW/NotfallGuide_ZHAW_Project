@@ -1,16 +1,16 @@
-package org.example.controller;
+package ch.notfallguide.controller;
 
-import org.example.AppConstants;
+import ch.notfallguide.AppConstants;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
-import org.example.IO.FileNodeCreator;
-import org.example.SceneManager;
-import org.example.model.GuideOption;
-import org.example.model.Node;
-import org.example.model.NodeCreator;
+import ch.notfallguide.IO.FileNodeCreator;
+import ch.notfallguide.SceneManager;
+import ch.notfallguide.model.GuideOption;
+import ch.notfallguide.model.Node;
+import ch.notfallguide.model.NodeCreator;
 
 import java.util.*;
 
@@ -24,7 +24,7 @@ public class GuidePageController {
     @FXML private ResourceBundle resourceBundle;
 
     private Optional<Node> currentNode = Optional.empty();
-    private Stack<Node> history = new Stack<>();
+    private final Stack<Node> history = new Stack<>();
     private final NodeCreator nodeCreator;
 
     /**
@@ -34,6 +34,10 @@ public class GuidePageController {
         this(new FileNodeCreator(AppConstants.NODE_FILE_PATH));
     }
 
+    /**
+     * Creates a guide page controller with a given NodeCreator Object.
+     * @param nodeCreator Node Creator Object
+     */
     GuidePageController(NodeCreator nodeCreator) {
         this.nodeCreator = nodeCreator;
     }
@@ -47,11 +51,11 @@ public class GuidePageController {
     public void buildPage(String nodeID, boolean saveInHistory) {
         Optional<Node> optionalNode = nodeCreator.getNode(nodeID);
         if (optionalNode.isEmpty()) {
-            showError("Die Seite konnte nicht geladen werden.");
+            showError(getResourceString("guide.error"));
             return;
         }
         if (saveInHistory) {
-            currentNode.ifPresent(currentNode -> history.add(currentNode));
+            currentNode.ifPresent(history::add);
         }
         showNode(optionalNode.get());
         currentNode = optionalNode;

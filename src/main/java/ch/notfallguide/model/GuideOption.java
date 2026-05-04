@@ -1,6 +1,6 @@
-package org.example.model;
+package ch.notfallguide.model;
 
-import org.example.AppConstants;
+import ch.notfallguide.AppConstants;
 
 import java.util.Objects;
 

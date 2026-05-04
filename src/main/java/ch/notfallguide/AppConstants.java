@@ -1,4 +1,4 @@
-package org.example;
+package ch.notfallguide;
 
 public final class AppConstants {
     public static final String NODE_FILE_PATH = "src/main/resources/nodes.csv";

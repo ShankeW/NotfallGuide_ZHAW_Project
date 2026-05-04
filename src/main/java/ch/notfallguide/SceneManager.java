@@ -1,10 +1,9 @@
-package org.example;
+package ch.notfallguide;
 
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
-import org.example.controller.GuidePageController;
-import org.example.model.LanguageSelector;
+import ch.notfallguide.controller.GuidePageController;
 
 import java.io.IOException;
 import java.util.ResourceBundle;
@@ -18,14 +17,14 @@ public class SceneManager {
     public static void switchToHome(){
         try {
             ResourceBundle resource = ResourceBundle.getBundle("home", LanguageSelector.getCurrentLocale());
-            FXMLLoader loader = new FXMLLoader(Main.class.getResource("homepage.fxml"),resource);
+            FXMLLoader loader = new FXMLLoader(NotfallGuide.class.getResource("homepage.fxml"),resource);
 
             Scene scene = new Scene(loader.load());
 
             stage.setScene(scene);
             stage.show();
-        } catch (Exception e) {
-            System.out.println("Failed to load FXML resource: " + e.getMessage());
+        } catch (IOException e) {
+            System.err.println("Failed to load FXML resource: " + e.getMessage());
         }
         stage.show();//load main window
     }
@@ -33,7 +32,7 @@ public class SceneManager {
     public static void switchToGuide(String nodeID){
         try {
             ResourceBundle resource = ResourceBundle.getBundle("guide", LanguageSelector.getCurrentLocale());
-            FXMLLoader loader = new FXMLLoader(Main.class.getResource("guidepage.fxml"), resource);
+            FXMLLoader loader = new FXMLLoader(NotfallGuide.class.getResource("guidepage.fxml"), resource);
             Scene scene = new Scene(loader.load());
 
             stage.setScene(scene);
@@ -44,7 +43,7 @@ public class SceneManager {
 
             stage.show();
         } catch (IOException e) {
-            System.out.println("Failed to load FXML resource: " + e.getMessage());
+            System.err.println("Failed to load FXML resource: " + e.getMessage());
         }
         stage.show();//load main window
     }

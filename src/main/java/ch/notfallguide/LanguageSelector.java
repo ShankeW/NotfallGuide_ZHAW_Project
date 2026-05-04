@@ -1,4 +1,4 @@
-package org.example.model;
+package ch.notfallguide;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -25,10 +25,6 @@ public class LanguageSelector {
             currentPosition = 0;
         }
         switchLocale(supportedLocales.get(currentPosition));
-    }
-
-    private static void updateCurrentLocale(){
-
     }
 
     public static List<Locale> getSupportedLanguages(){

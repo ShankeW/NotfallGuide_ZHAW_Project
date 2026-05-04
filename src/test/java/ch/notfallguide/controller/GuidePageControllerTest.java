@@ -1,10 +1,11 @@
-package org.example.controller;
+package ch.notfallguide.controller;
 import java.util.Optional;
+import java.util.ResourceBundle;
 
-import org.example.IO.FileNodeCreator;
-import org.example.model.GuideOption;
-import org.example.model.Node;
-import org.example.model.NodeCreator;
+import ch.notfallguide.IO.FileNodeCreator;
+import ch.notfallguide.model.GuideOption;
+import ch.notfallguide.model.Node;
+import ch.notfallguide.model.NodeCreator;
 
 import javafx.application.Platform;
 import javafx.scene.control.Button;
@@ -18,10 +19,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.mockito.Mockito;
 import static org.mockito.Mockito.when;
-
-import java.util.Optional;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.TimeUnit;
 
 public class GuidePageControllerTest {
 
@@ -86,28 +83,30 @@ public class GuidePageControllerTest {
     public void unknownNodeIDReturnsErrorInfoTest() {
         when(MockNodeCreator.getNode("missing")).thenReturn(Optional.empty());
 
+        GPcontroller.setResourceBundle(ResourceBundle.getBundle("guide"));
         GPcontroller.buildPage("missing", true);
 
         VBox content = GPcontroller.getContent();
         assertEquals(1, content.getChildren().size());
-        Label message = (Label) content.getChildren().get(0);
-        assertEquals("Die Seite konnte nicht geladen werden.", message.getText());
+        Label message = (Label) content.getChildren().getFirst();
+        assertEquals(ResourceBundle.getBundle("guide").getString("guide.error"), message.getText());
     }
 
     @Test
     public void emptyNodeIDReturnsErrorInfotTest() {
         when(MockNodeCreator.getNode("")).thenReturn(Optional.empty());
 
+        GPcontroller.setResourceBundle(ResourceBundle.getBundle("guide"));
         GPcontroller.buildPage("", false);
 
         VBox content = GPcontroller.getContent();
         assertEquals(1, content.getChildren().size());
-        Label message = (Label) content.getChildren().get(0);
-        assertEquals("Die Seite konnte nicht geladen werden.", message.getText());
+        Label message = (Label) content.getChildren().getFirst();
+        assertEquals(ResourceBundle.getBundle("guide").getString("guide.error"), message.getText());
     }
 
     @Test
-    public void guideOptionPointsToUnknownTargetNodeTest() throws InterruptedException {
+    public void guideOptionPointsToUnknownTargetNodeTest() {
         Node startNode = new Node("1");
         startNode.setTitle("1");
         startNode.addContent("Line");
@@ -115,14 +114,15 @@ public class GuidePageControllerTest {
         when(MockNodeCreator.getNode("1")).thenReturn(Optional.of(startNode));
         when(MockNodeCreator.getNode("")).thenReturn(Optional.empty());
 
+        GPcontroller.setResourceBundle(ResourceBundle.getBundle("guide"));
         GPcontroller.buildPage("1", false);
         Button button = (Button) GPcontroller.getContent().getChildren().get(2);
         button.fire();
 
         VBox content = GPcontroller.getContent();
         assertEquals(1, content.getChildren().size());
-        Label message = (Label) content.getChildren().get(0);
-        assertEquals("Die Seite konnte nicht geladen werden.", message.getText());
+        Label message = (Label) content.getChildren().getFirst();
+        assertEquals(ResourceBundle.getBundle("guide").getString("guide.error"), message.getText());
     }
   
 }

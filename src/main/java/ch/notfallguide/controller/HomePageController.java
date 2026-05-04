@@ -1,9 +1,9 @@
-package org.example.controller;
+package ch.notfallguide.controller;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
-import org.example.SceneManager;
-import org.example.model.LanguageSelector;
+import ch.notfallguide.SceneManager;
+import ch.notfallguide.LanguageSelector;
 
 import java.util.Locale;
 import java.util.ResourceBundle;

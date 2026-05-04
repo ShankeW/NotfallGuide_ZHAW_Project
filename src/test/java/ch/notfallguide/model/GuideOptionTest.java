@@ -1,23 +1,18 @@
-package org.example.model;
+package ch.notfallguide.model;
 
 import javafx.application.Platform;
 
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import java.io.IOException;
-import java.nio.file.Path;
 import java.util.Optional;
 
-import org.example.AppConstants;
+import ch.notfallguide.AppConstants;
 
 class GuideOptionTest {
 
@@ -57,10 +52,10 @@ class GuideOptionTest {
     }
 
     @Test
-    void invalidNodeIDTest(@TempDir Path tempDir) throws IOException {
+    void invalidNodeIDTest() {
         GuideOption option = new GuideOption("Option", "nonExistingNodeID");
         when(nodeCreator.getNode("nonExistingNodeID")).thenReturn(Optional.empty()); // null is returnd if next nodeID does not exist
-        
-        assertFalse(option.nodeID() == null);
+
+        assertNotNull(option.nodeID());
     }
 }
