@@ -33,7 +33,11 @@ public class GuidePageControllerTest {
 
     @BeforeAll
     public static void initJavaFX() {
-        Platform.startup(() -> {});
+        try {
+            Platform.startup(() -> {});
+        } catch (IllegalStateException ignored) {
+            // JavaFX toolkit is already running.
+        }
     }
 
     @BeforeEach
