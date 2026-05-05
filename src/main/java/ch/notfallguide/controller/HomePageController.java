@@ -11,6 +11,14 @@ import java.util.ResourceBundle;
 public class HomePageController {
 
     @FXML private Label titleLabel;
+    @FXML private Label heroEyebrowLabel;
+    @FXML private Label heroTitleLabel;
+    @FXML private Label heroTextLabel;
+    @FXML private Label actionSubtitleLabel;
+    @FXML private Label emergencyTitleLabel;
+    @FXML private Label emergencyTextLabel;
+    @FXML private Label poisonTitleLabel;
+    @FXML private Label poisonTextLabel;
     @FXML private Button helpMeButton;
     @FXML private Button helpOtherButton;
     @FXML private MenuButton languageMenuButton;
@@ -19,9 +27,21 @@ public class HomePageController {
     private final String helpOtherNodeid = "Nodeid2";
 
     public void initialize() {
-        helpMeButton.setOnMouseClicked(mouseEvent -> openGuidePage(helpMeNodeid));
-        helpOtherButton.setOnMouseClicked(mouseEvent -> openGuidePage(helpOtherNodeid));
+        configureHomeActionButtons();
+        helpMeButton.setOnAction(event -> openGuidePage(helpMeNodeid));
+        helpOtherButton.setOnAction(event -> openGuidePage(helpOtherNodeid));
         addLanguageMenuButtonMenuItems();
+    }
+
+    private void configureHomeActionButtons() {
+        helpMeButton.setMaxWidth(Double.MAX_VALUE);
+        helpOtherButton.setMaxWidth(Double.MAX_VALUE);
+        helpMeButton.setMinHeight(62);
+        helpMeButton.setPrefHeight(62);
+        helpOtherButton.setMinHeight(62);
+        helpOtherButton.setPrefHeight(62);
+        helpMeButton.getStyleClass().setAll("button", "home-action-button", "home-action-button-primary");
+        helpOtherButton.getStyleClass().setAll("button", "home-action-button", "home-action-button-secondary");
     }
 
     private void addLanguageMenuButtonMenuItems(){
@@ -43,6 +63,14 @@ public class HomePageController {
         ResourceBundle bundle = ResourceBundle.getBundle("home", LanguageSelector.getCurrentLocale());
 
         titleLabel.setText(bundle.getString("home.title"));
+        heroEyebrowLabel.setText(bundle.getString("home.eyebrow"));
+        heroTitleLabel.setText(bundle.getString("home.heroTitle"));
+        heroTextLabel.setText(bundle.getString("home.heroText"));
+        actionSubtitleLabel.setText(bundle.getString("home.actionSubtitle"));
+        emergencyTitleLabel.setText(bundle.getString("home.emergencyTitle"));
+        emergencyTextLabel.setText(bundle.getString("home.emergencyText"));
+        poisonTitleLabel.setText(bundle.getString("home.poisonTitle"));
+        poisonTextLabel.setText(bundle.getString("home.poisonText"));
         helpMeButton.setText(bundle.getString("home.helpMe"));
         helpOtherButton.setText(bundle.getString("home.helpOther"));
         languageMenuButton.setText(bundle.getString("home.language"));

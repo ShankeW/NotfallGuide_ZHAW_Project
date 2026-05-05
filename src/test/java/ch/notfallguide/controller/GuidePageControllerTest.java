@@ -1,21 +1,27 @@
 package ch.notfallguide.controller;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.ResourceBundle;
 
+import ch.notfallguide.AppConstants;
 import ch.notfallguide.IO.FileNodeCreator;
 import ch.notfallguide.model.GuideOption;
 import ch.notfallguide.model.Node;
 import ch.notfallguide.model.NodeCreator;
 
 import javafx.application.Platform;
+import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
+import javafx.scene.text.Text;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.mockito.Mockito;
 import static org.mockito.Mockito.when;
@@ -45,18 +51,14 @@ public class GuidePageControllerTest {
         startNode.addContent("Start node content");
         startNode.addGuideOption(new GuideOption("Start node content on the button", "2"));
         when(MockNodeCreator.getNode("2")).thenReturn(Optional.of(startNode));
-        int numChildren = 1 + startNode.getContentList().size() + startNode.getGuideOptionList().size(); // 1 = title
         VBox content = GPcontroller.getContent();
 
         GPcontroller.buildPage(startNode.getNodeID(), true);
 
-        assertEquals(numChildren, content.getChildren().size());
-        Label label1 = (Label) content.getChildren().get(0);
-        Label label2 = (Label) content.getChildren().get(1);
-        Button label3 = (Button) content.getChildren().get(2);
-        assertEquals(startNode.getNodeID(), label1.getText());
-        assertEquals(startNode.getContentList().getFirst(), label2.getText());
-        assertEquals(startNode.getGuideOptionList().getFirst().content(), label3.getText());
+        assertEquals(5, content.getChildren().size());
+        assertTrue(containsLabelWithText(content, startNode.getNodeID()));
+        assertTrue(containsTextWithValue(content, startNode.getContentList().getFirst()));
+        assertEquals(startNode.getGuideOptionList().getFirst().content(), findButtons(content).getFirst().getAccessibleText());
     }
 
     @Test
@@ -73,10 +75,9 @@ public class GuidePageControllerTest {
 
         GPcontroller.buildPage("1", false);
 
-        Button button = (Button) GPcontroller.getContent().getChildren().get(2);
+        Button button = findButtons(GPcontroller.getContent()).getFirst();
         button.fire(); // Simulate button click
-        Label title = (Label) GPcontroller.getContent().getChildren().get(0);
-        assertEquals("Next Title", title.getText());
+        assertTrue(containsLabelWithText(GPcontroller.getContent(), "Next Title"));
     }
 
     @Test
@@ -112,17 +113,61 @@ public class GuidePageControllerTest {
         startNode.addContent("Line");
         startNode.addGuideOption(new GuideOption("Next", ""));
         when(MockNodeCreator.getNode("1")).thenReturn(Optional.of(startNode));
-        when(MockNodeCreator.getNode("")).thenReturn(Optional.empty());
+        when(MockNodeCreator.getNode(AppConstants.DEFAULT_NODE_ID)).thenReturn(Optional.empty());
 
         GPcontroller.setResourceBundle(ResourceBundle.getBundle("guide"));
         GPcontroller.buildPage("1", false);
-        Button button = (Button) GPcontroller.getContent().getChildren().get(2);
+        Button button = findButtons(GPcontroller.getContent()).getFirst();
         button.fire();
 
         VBox content = GPcontroller.getContent();
         assertEquals(1, content.getChildren().size());
         Label message = (Label) content.getChildren().getFirst();
         assertEquals(ResourceBundle.getBundle("guide").getString("guide.error"), message.getText());
+    }
+
+    private List<Button> findButtons(javafx.scene.Node root) {
+        List<Button> buttons = new ArrayList<>();
+        if (root instanceof Button button) {
+            buttons.add(button);
+        }
+        if (root instanceof Parent parent) {
+            for (javafx.scene.Node child : parent.getChildrenUnmodifiable()) {
+                buttons.addAll(findButtons(child));
+            }
+        }
+        return buttons;
+    }
+
+    private boolean containsLabelWithText(javafx.scene.Node root, String text) {
+        if (root instanceof Label label && text.equals(label.getText())) {
+            return true;
+        }
+        if (root instanceof Parent parent) {
+            for (javafx.scene.Node child : parent.getChildrenUnmodifiable()) {
+                if (containsLabelWithText(child, text)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private boolean containsTextWithValue(javafx.scene.Node root, String text) {
+        if (root instanceof Text textNode && text.equals(textNode.getText())) {
+            return true;
+        }
+        if (root instanceof Label label && text.equals(label.getText())) {
+            return true;
+        }
+        if (root instanceof Parent parent) {
+            for (javafx.scene.Node child : parent.getChildrenUnmodifiable()) {
+                if (containsTextWithValue(child, text)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
   
 }

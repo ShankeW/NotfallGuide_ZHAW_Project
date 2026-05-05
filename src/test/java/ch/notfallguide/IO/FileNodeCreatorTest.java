@@ -24,7 +24,7 @@ public class FileNodeCreatorTest {
     @Test
     void findNodePositionTest() throws IOException {
         assertEquals(Optional.of(0),fileNodeCreator.findNodePosition("Nodeid"));
-        assertEquals(Optional.of(6),fileNodeCreator.findNodePosition("Nodeid2"));
+        assertEquals(Optional.of(14),fileNodeCreator.findNodePosition("Nodeid2"));
         assertEquals(Optional.empty(),fileNodeCreator.findNodePosition("FakeNodexoxo"));
     }
 
