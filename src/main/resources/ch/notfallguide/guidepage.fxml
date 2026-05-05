@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+
+<StackPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="760.0" prefWidth="430.0" styleClass="app-root guide-root" stylesheets="@notfallguide.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ch.notfallguide.controller.GuidePageController">
+   <children>
+      <VBox maxHeight="Infinity" maxWidth="Infinity" spacing="0.0" styleClass="guide-page-shell">
+         <children>
+            <HBox alignment="CENTER_LEFT" fillHeight="false" styleClass="top-bar app-header">
+               <children>
+                  <HBox alignment="CENTER_LEFT" fillHeight="false" spacing="10.0">
+                     <children>
+                        <StackPane maxHeight="30.0" maxWidth="30.0" minHeight="30.0" minWidth="30.0" prefHeight="30.0" prefWidth="30.0" styleClass="brand-mark">
+                           <children>
+                              <Label styleClass="brand-mark-symbol" text="+" />
+                           </children>
+                        </StackPane>
+                        <Label styleClass="brand-label" text="NotfallGuide" />
+                     </children>
+                  </HBox>
+                  <Region HBox.hgrow="ALWAYS" />
+               </children>
+            </HBox>
+            <ScrollPane fitToWidth="true" hbarPolicy="NEVER" pannable="true" styleClass="page-scroll guide-scroll" VBox.vgrow="ALWAYS">
+               <content>
+                  <VBox fx:id="content" spacing="18.0" styleClass="guide-content" />
+               </content>
+            </ScrollPane>
+         </children>
+      </VBox>
+      <Button fx:id="backButton" mnemonicParsing="false" styleClass="floating-back-button" text="%guide.back" StackPane.alignment="BOTTOM_CENTER">
+         <StackPane.margin>
+            <Insets bottom="22.0" />
+         </StackPane.margin>
+      </Button>
+   </children>
+   <opaqueInsets>
+      <Insets />
+   </opaqueInsets>
+   <padding>
+      <Insets bottom="0.0" left="0.0" right="0.0" top="0.0" />
+   </padding>
+</StackPane>
