@@ -1,7 +1,12 @@
 package ch.notfallguide.controller;
 
 import ch.notfallguide.AppConstants;
-
+import ch.notfallguide.IO.FileNodeCreator;
+import ch.notfallguide.SceneManager;
+import ch.notfallguide.model.GuideOption;
+import ch.notfallguide.model.Node;
+import ch.notfallguide.model.NodeCreator;
+import ch.notfallguide.view.StepInstructionCard;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -11,17 +16,15 @@ import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
-import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import ch.notfallguide.IO.FileNodeCreator;
-import ch.notfallguide.SceneManager;
-import ch.notfallguide.model.GuideOption;
-import ch.notfallguide.model.Node;
-import ch.notfallguide.model.NodeCreator;
-import ch.notfallguide.view.StepInstructionCard;
 
-import java.util.*;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.List;
+import java.util.MissingResourceException;
+import java.util.Optional;
+import java.util.ResourceBundle;
 
 /**
  * Controls the guide page by loading a node and rendering its content and guide options.
@@ -32,8 +35,8 @@ public class GuidePageController {
     @FXML private Button backButton = new Button();
     @FXML private ResourceBundle resourceBundle;
 
-    private Optional<Node> currentNode = Optional.empty();
-    private final Stack<Node> history = new Stack<>();
+    private Node currentNode;
+    private final Deque<Node> history = new ArrayDeque<>();
     private final NodeCreator nodeCreator;
 
     /**
@@ -63,11 +66,11 @@ public class GuidePageController {
             showError(getResourceString("guide.error"));
             return;
         }
-        if (saveInHistory) {
-            currentNode.ifPresent(history::add);
+        if (saveInHistory && currentNode != null) {
+            history.push(currentNode);
         }
         showNode(optionalNode.get());
-        currentNode = optionalNode;
+        currentNode = optionalNode.get();
     }
 
     /**
@@ -88,15 +91,15 @@ public class GuidePageController {
     private void showNode(Node node) {
         content.getChildren().clear();
 
-        if (node.getTitle() != null){
+        if (node.getTitle() != null) {
             content.getChildren().add(createHero(node));
         }
 
-        if (!node.getContentList().isEmpty()){
+        if (!node.getContentList().isEmpty()) {
             content.getChildren().add(createInfoCard(node));
         }
 
-        if (!node.getGuideOptionList().isEmpty()){
+        if (!node.getGuideOptionList().isEmpty()) {
             Label sectionTitle = new Label(getResourceString("guide.chooseTopic"));
             sectionTitle.getStyleClass().addAll("section-heading", "option-section-title");
             content.getChildren().add(sectionTitle);
@@ -111,7 +114,7 @@ public class GuidePageController {
      * @param node node that provides the localized title resource key.
      * @return hero section containing the step label and node title.
      */
-    private StackPane createHero(Node node){
+    private StackPane createHero(Node node) {
         StackPane hero = new StackPane();
         hero.getStyleClass().add("guide-hero");
         hero.setMaxWidth(Double.MAX_VALUE);
@@ -153,7 +156,7 @@ public class GuidePageController {
      * @param node node whose content resource keys should be resolved and displayed.
      * @return instruction card containing the localized content lines.
      */
-    private VBox createInfoCard(Node node){
+    private VBox createInfoCard(Node node) {
         List<String> contentLines = node.getContentList().stream()
                 .map(this::getResourceString)
                 .toList();
@@ -166,7 +169,7 @@ public class GuidePageController {
      * @param node node whose guide options should be rendered.
      * @return grid containing all option buttons.
      */
-    private GridPane createOptionGrid(Node node){
+    private GridPane createOptionGrid(Node node) {
         GridPane grid = new GridPane();
         grid.getStyleClass().add("option-grid");
         grid.setVgap(14);
@@ -178,7 +181,7 @@ public class GuidePageController {
         grid.getColumnConstraints().add(column);
 
         List<GuideOption> options = node.getGuideOptionList();
-        for (int i = 0; i < options.size(); i++){
+        for (int i = 0; i < options.size(); i++) {
             GuideOption option = options.get(i);
             Button optionButton = createOptionButton(option);
 
@@ -195,7 +198,7 @@ public class GuidePageController {
      * @param guideOption option that provides the label resource key and target node ID.
      * @return button that navigates to the option's target node.
      */
-    private Button createOptionButton(GuideOption guideOption){
+    private Button createOptionButton(GuideOption guideOption) {
         String text = getResourceString(guideOption.content());
         Button button = new Button();
         button.setAccessibleText(text);
@@ -233,7 +236,7 @@ public class GuidePageController {
      *
      * @return support card with localized title and text.
      */
-    private HBox createSupportCard(){
+    private HBox createSupportCard() {
         HBox supportCard = new HBox(12);
         supportCard.setAlignment(Pos.CENTER_LEFT);
         supportCard.getStyleClass().add("support-card");
@@ -264,14 +267,20 @@ public class GuidePageController {
      * @param resourceID key that should be looked up.
      * @return localized string, or the key itself when no usable resource exists.
      */
-    private String getResourceString(String resourceID){
-        try{
-            String resourceString = this.resourceBundle.getString(resourceID);
-            if (resourceString.isBlank()){
+    private String getResourceString(String resourceID) {
+        if (resourceID == null || resourceID.isBlank()) {
+            return "";
+        }
+        if (resourceBundle == null) {
+            return resourceID;
+        }
+        try {
+            String resourceString = resourceBundle.getString(resourceID);
+            if (resourceString.isBlank()) {
                 return resourceID;
             }
             return resourceString;
-        } catch (NullPointerException | MissingResourceException e){
+        } catch (MissingResourceException e) {
             return resourceID;
         }
     }
@@ -292,8 +301,8 @@ public class GuidePageController {
     /**
      * Navigates to the previous guide node or back to the home screen when no history exists.
      */
-    private void backHistory(){
-        if (history.isEmpty()){
+    private void backHistory() {
+        if (history.isEmpty()) {
             SceneManager.switchToHome();
             return;
         }
@@ -323,7 +332,7 @@ public class GuidePageController {
      *
      * @param bundle resource bundle for localized guide strings.
      */
-    public void setResourceBundle(ResourceBundle bundle){
+    public void setResourceBundle(ResourceBundle bundle) {
         this.resourceBundle = bundle;
     }
 }

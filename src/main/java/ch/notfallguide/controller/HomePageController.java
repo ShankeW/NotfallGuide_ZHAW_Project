@@ -1,14 +1,23 @@
 package ch.notfallguide.controller;
 
-import javafx.fxml.FXML;
-import javafx.scene.control.*;
-import ch.notfallguide.SceneManager;
 import ch.notfallguide.LanguageSelector;
+import ch.notfallguide.SceneManager;
+import javafx.fxml.FXML;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.MenuButton;
+import javafx.scene.control.MenuItem;
 
 import java.util.Locale;
 import java.util.ResourceBundle;
 
+/**
+ * Controls the home page actions and language selection.
+ */
 public class HomePageController {
+
+    private static final String HELP_ME_NODE_ID = "start.self";
+    private static final String HELP_OTHER_NODE_ID = "start.other";
 
     @FXML private Label titleLabel;
     @FXML private Label heroEyebrowLabel;
@@ -23,13 +32,13 @@ public class HomePageController {
     @FXML private Button helpOtherButton;
     @FXML private MenuButton languageMenuButton;
 
-    private final String helpMeNodeid = "Nodeid";
-    private final String helpOtherNodeid = "Nodeid2";
-
+    /**
+     * Connects the home page controls after the FXML file has been loaded.
+     */
     public void initialize() {
         configureHomeActionButtons();
-        helpMeButton.setOnAction(event -> openGuidePage(helpMeNodeid));
-        helpOtherButton.setOnAction(event -> openGuidePage(helpOtherNodeid));
+        helpMeButton.setOnAction(event -> openGuidePage(HELP_ME_NODE_ID));
+        helpOtherButton.setOnAction(event -> openGuidePage(HELP_OTHER_NODE_ID));
         addLanguageMenuButtonMenuItems();
     }
 
@@ -44,8 +53,9 @@ public class HomePageController {
         helpOtherButton.getStyleClass().setAll("button", "home-action-button", "home-action-button-secondary");
     }
 
-    private void addLanguageMenuButtonMenuItems(){
-        for (Locale locale : LanguageSelector.getSupportedLanguages()){
+    private void addLanguageMenuButtonMenuItems() {
+        languageMenuButton.getItems().clear();
+        for (Locale locale : LanguageSelector.getSupportedLanguages()) {
             MenuItem languageMenuItem = new MenuItem();
             languageMenuItem.setText(locale.getDisplayLanguage(locale));
             languageMenuItem.setOnAction(mouseEvent -> switchLanguage(locale));
@@ -54,7 +64,12 @@ public class HomePageController {
         }
     }
 
-    public void switchLanguage(Locale locale){
+    /**
+     * Switches the UI text to the selected language.
+     *
+     * @param locale selected locale
+     */
+    public void switchLanguage(Locale locale) {
         LanguageSelector.switchLocale(locale);
         updateTexts();
     }
@@ -76,7 +91,7 @@ public class HomePageController {
         languageMenuButton.setText(bundle.getString("home.language"));
     }
 
-    private void openGuidePage(String nodeID){
+    private void openGuidePage(String nodeID) {
         SceneManager.switchToGuide(nodeID);
     }
 
