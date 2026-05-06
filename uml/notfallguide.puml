@@ -2,28 +2,58 @@
 skinparam ClassAttributeIconSize 0
 skinparam groupInheritance 1
 
+package notfallguide{
+
 class Notfallguide{
-  - homePage: HomePage
-  - guidePage: GuidePage
   --
   + main(args: String[])
+  + start(Stage stage)
 }
 
+class SceneManager{
+    - {static} stage: Stage
+    --
+    + {static}setStage(s: Stage)
+    + {static}switchToHome()
+    + {static}switchToGuide(nodeID: String)
+}
+
+class LanguageSelector{
+    - {static}currentLocale: Locale
+    - {static}supportedLocales: List<Locale>
+    --
+    + {static}switchLocale(locale: Locale)
+    + {static}cycleLocale()
+    + {static}getCurrentLocale(): Locale
+    + {static}getSupportedLanguages(): List<Locale>
+}
+
+class AppConstants {
+    + {static} NODE_FILE_PATH: String {read_only}
+    + {static} DELIMITER: String {read_only}
+    + {static} DEFAULT_NODE_ID: String {read_only}
+}
+
+
+
 class HomePageController{
-  - languageSelector: LanguageSelector
+  - helpMeNodeid: String {read_only}
+  - helpOtherNodeid: String {read_only}
   --
-  + switchToGerman()
-  + switchToEnglish()
+  + initialize()
+  + switchLanguage(locale: Locale)
   - openGuidePage(nodeID: String)
 }
 
 class GuidePageController{
   - history: Stack<Node>
-  - currentNode: Node
+  - currentNode: Optional<Node>
   - nodeCreator: NodeCreator
   --
+  + initialize()
   + buildPage(nodeID: String)
 }
+
 
 class Node{
   - nodeID: String
@@ -37,16 +67,10 @@ record GuideOption{
   - nodeID: String
 }
 
-class LanguageSelector{
-    - currentLocale: Locale
-    --
-    + switchLocale(locale: Locale)
-    + getCurrentLocale(): Locale
-}
-
-interface NodeCreator{
+interface NodeCreator {
     + getNode(nodeID: String): Optional<Node>
 }
+
 
 class FileNodeCreator implements NodeCreator{
     - nodeFile: File
@@ -55,22 +79,18 @@ class FileNodeCreator implements NodeCreator{
     + findNodePosition(nodeID: String): int
 }
 
-class SceneManager{
-    - {static} stage: Stage
-    --
-    + {static} setStage(s: Stage)
-    + {static} switchToHome()
-    + {static}switchToGuide(nodeID: String)
-}
-
-Notfallguide *--> HomePageController
-Notfallguide *-> GuidePageController
-HomePageController *.up-> LanguageSelector
-GuidePageController *--> Node
-Node *-> GuideOption
-GuidePageController *-> NodeCreator
-NodeCreator o-> Node
 Notfallguide -> SceneManager
-HomePageController -> SceneManager
+
+HomePageController .-> LanguageSelector
+SceneManager .-> HomePageController
+GuidePageController -> NodeCreator
+SceneManager .-> GuidePageController
+GuidePageController --> Node
+
+NodeCreator -> Node
+FileNodeCreator .up-> AppConstants
+Node -> GuideOption
+
+}
 
 @enduml
