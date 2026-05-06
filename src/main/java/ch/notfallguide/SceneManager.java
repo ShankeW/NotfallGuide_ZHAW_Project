@@ -18,6 +18,8 @@ public class SceneManager {
     private static final Logger LOGGER = Logger.getLogger(SceneManager.class.getName());
     private static Stage stage;
 
+    public SceneManager(){}
+
     /**
      * Sets the primary JavaFX stage.
      *

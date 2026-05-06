@@ -8,6 +8,8 @@ import javafx.stage.Stage;
  */
 public class NotfallGuide extends Application {
 
+    public NotfallGuide(){}
+
     /**
      * Starts the JavaFX application.
      *
