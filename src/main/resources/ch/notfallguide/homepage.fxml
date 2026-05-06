@@ -91,12 +91,12 @@
                             </children>
                         </HBox>
 
-                        <HBox alignment="CENTER" fillHeight="true" spacing="12.0" styleClass="home-number-row">
-                            <children>
-                                <Button maxWidth="Infinity" mnemonicParsing="false" styleClass="home-number-button" text="144" HBox.hgrow="ALWAYS" />
-                                <Button maxWidth="Infinity" mnemonicParsing="false" styleClass="home-number-button" text="112" HBox.hgrow="ALWAYS" />
-                            </children>
-                        </HBox>
+	                        <HBox alignment="CENTER" fillHeight="true" spacing="12.0" styleClass="home-number-row">
+	                            <children>
+	                                <Label maxWidth="Infinity" styleClass="home-number-display" text="144" HBox.hgrow="ALWAYS" />
+	                                <Label maxWidth="Infinity" styleClass="home-number-display" text="112" HBox.hgrow="ALWAYS" />
+	                            </children>
+	                        </HBox>
 
                         <HBox alignment="CENTER_LEFT" fillHeight="false" spacing="12.0" styleClass="home-poison-card">
                             <children>

@@ -24,7 +24,7 @@ public class StepInstructionCardTest {
     }
 
     @Test
-    void createsOneStepRowForEachInstructionLine() {
+    void sic01CreatesOneStepRowForEachInstructionLine() {
         StepInstructionCard card = new StepInstructionCard(List.of("First step", "Call 144", "Last step"));
 
         long rows = card.getChildren().stream()
@@ -38,7 +38,7 @@ public class StepInstructionCardTest {
     }
 
     @Test
-    void highlightsEmergencyNumberInstructions() {
+    void sic02HighlightsEmergencyNumberInstructions() {
         StepInstructionCard card = new StepInstructionCard(List.of("Call 144 now."));
 
         Text emergencyText = findText(card, "Call 144 now.");

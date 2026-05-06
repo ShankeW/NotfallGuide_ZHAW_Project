@@ -1,35 +1,65 @@
 package ch.notfallguide;
 
+import ch.notfallguide.controller.GuidePageController;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
-import ch.notfallguide.controller.GuidePageController;
 
 import java.io.IOException;
 import java.util.ResourceBundle;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
+/**
+ * Switches between the JavaFX scenes used by the application.
+ */
 public class SceneManager {
+
+    private static final Logger LOGGER = Logger.getLogger(SceneManager.class.getName());
     private static Stage stage;
-    public static void setStage(Stage s){
-        stage = s;
+
+    /**
+     * Sets the primary JavaFX stage.
+     *
+     * @param primaryStage primary stage
+     */
+    public static void setStage(Stage primaryStage) {
+        stage = primaryStage;
     }
 
-    public static void switchToHome(){
+    /**
+     * Shows the home page.
+     */
+    public static void switchToHome() {
+        if (stage == null) {
+            LOGGER.warning("Cannot switch scene because the stage has not been set.");
+            return;
+        }
+
         try {
             ResourceBundle resource = ResourceBundle.getBundle("home", LanguageSelector.getCurrentLocale());
-            FXMLLoader loader = new FXMLLoader(NotfallGuide.class.getResource("homepage.fxml"),resource);
+            FXMLLoader loader = new FXMLLoader(NotfallGuide.class.getResource("homepage.fxml"), resource);
 
             Scene scene = new Scene(loader.load());
 
             stage.setScene(scene);
             stage.show();
         } catch (IOException e) {
-            System.err.println("Failed to load FXML resource: " + e.getMessage());
+            LOGGER.log(Level.WARNING, "Failed to load home FXML resource.", e);
         }
-        stage.show();//load main window
     }
 
-    public static void switchToGuide(String nodeID){
+    /**
+     * Shows the guide page for the given node.
+     *
+     * @param nodeID node to open
+     */
+    public static void switchToGuide(String nodeID) {
+        if (stage == null) {
+            LOGGER.warning("Cannot switch scene because the stage has not been set.");
+            return;
+        }
+
         try {
             ResourceBundle resource = ResourceBundle.getBundle("guide", LanguageSelector.getCurrentLocale());
             FXMLLoader loader = new FXMLLoader(NotfallGuide.class.getResource("guidepage.fxml"), resource);
@@ -43,8 +73,7 @@ public class SceneManager {
 
             stage.show();
         } catch (IOException e) {
-            System.err.println("Failed to load FXML resource: " + e.getMessage());
+            LOGGER.log(Level.WARNING, "Failed to load guide FXML resource.", e);
         }
-        stage.show();//load main window
     }
 }

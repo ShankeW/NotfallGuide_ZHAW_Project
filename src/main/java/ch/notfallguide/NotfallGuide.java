@@ -3,15 +3,25 @@ package ch.notfallguide;
 import javafx.application.Application;
 import javafx.stage.Stage;
 
-
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
+/**
+ * JavaFX entry point for NotfallGuide.
+ */
 public class NotfallGuide extends Application {
 
-    public static void main(String[] args){
+    /**
+     * Starts the JavaFX application.
+     *
+     * @param args command line arguments
+     */
+    public static void main(String[] args) {
         launch(args);
     }
 
+    /**
+     * Shows the first scene.
+     *
+     * @param stage primary stage
+     */
     @Override
     public void start(Stage stage) {
         SceneManager.setStage(stage);
