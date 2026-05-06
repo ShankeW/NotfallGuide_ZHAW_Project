@@ -3,7 +3,11 @@ package ch.notfallguide.model;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
+/**
+ * Represents one step in the emergency guide.
+ */
 public class Node {
 
     private final String nodeID;
@@ -17,7 +21,7 @@ public class Node {
      */
     public Node(String nodeID) {
         if (nodeID == null || nodeID.isBlank()) {
-            throw new IllegalArgumentException("NodeID cannot be null or blank");
+            throw new IllegalArgumentException("Node ID must not be empty");
         }
         this.nodeID = nodeID;
         contentList = new ArrayList<>();
@@ -37,6 +41,9 @@ public class Node {
      * @param title the new title string.
      */
     public void setTitle(String title) {
+        if (title == null || title.isBlank()) {
+            throw new IllegalArgumentException("Title must not be empty");
+        }
         this.title = title;
     }
 
@@ -53,9 +60,10 @@ public class Node {
      * @param content the content to be added.
      */
     public void addContent(String content) {
-        if (content != null) {
-            contentList.add(content);
+        if (content == null || content.isBlank()) {
+            throw new IllegalArgumentException("Content must not be empty");
         }
+        contentList.add(content);
     }
 
     /**
@@ -63,9 +71,7 @@ public class Node {
      * @param guideOption the guide option to be added.
      */
     public void addGuideOption(GuideOption guideOption) {
-        if (guideOption != null) {
-            guideOptionList.add(guideOption);
-        }
+        guideOptionList.add(Objects.requireNonNull(guideOption, "Guide option must not be null"));
     }
 
     /**
