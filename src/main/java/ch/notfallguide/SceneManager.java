@@ -18,6 +18,9 @@ public class SceneManager {
     private static final Logger LOGGER = Logger.getLogger(SceneManager.class.getName());
     private static Stage stage;
 
+    /**
+     * Creates an instance for this class.
+     */
     public SceneManager(){}
 
     /**

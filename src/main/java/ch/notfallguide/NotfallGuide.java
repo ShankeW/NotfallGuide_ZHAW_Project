@@ -8,6 +8,9 @@ import javafx.stage.Stage;
  */
 public class NotfallGuide extends Application {
 
+    /**
+     * Creates an instance for this class.
+     */
     public NotfallGuide(){}
 
     /**
