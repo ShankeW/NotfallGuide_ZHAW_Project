@@ -1,109 +1,220 @@
 package ch.notfallguide.IO;
 
-import ch.notfallguide.AppConstants;
 import ch.notfallguide.model.Node;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
 
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.util.Optional;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 public class FileNodeCreatorTest {
 
-    FileNodeCreator fileNodeCreator;
+    private FileNodeCreator fileNodeCreator;
 
     @BeforeEach
-    void setUp(){
-        fileNodeCreator = new FileNodeCreator(AppConstants.NODE_FILE_PATH);
+    void setUp() {
+        fileNodeCreator = new FileNodeCreator("test/nodes.csv");
     }
 
     @Test
-    void findNodePositionTest() throws IOException {
-        assertEquals(Optional.of(0),fileNodeCreator.findNodePosition("Nodeid"));
-        assertEquals(Optional.of(14),fileNodeCreator.findNodePosition("Nodeid2"));
-        assertEquals(Optional.empty(),fileNodeCreator.findNodePosition("FakeNodexoxo"));
+    void fnc01FindNodePositionReturnsIndexForValidNodeId() throws IOException {
+        assertEquals(Optional.of(0), fileNodeCreator.findNodePosition("start.self"));
+        assertEquals(Optional.of(6), fileNodeCreator.findNodePosition("start.other"));
     }
 
     @Test
-    void createMultipleValideNodesTest() {
-        String node1 = "Nodeid";
-        String node2 = "Nodeid2";
-
-        Optional<Node> optionalNode1 = fileNodeCreator.getNode(node1);
-        Optional<Node> optionalNode2 = fileNodeCreator.getNode(node2);
-
-        if (optionalNode1.isEmpty() || optionalNode2.isEmpty()){
-            fail();
-        }
-
-        Node newNode1 = optionalNode1.get();
-        Node newNode2 = optionalNode2.get();
-
-        assertEquals(node1,newNode1.getNodeID());
-        assertEquals(node2,newNode2.getNodeID());
-        assertNotNull(newNode1.getTitle());
-        assertNotNull(newNode2.getTitle());
-        assertNotNull(newNode1.getContentList());
-        assertNotNull(newNode2.getContentList());
-        assertNotNull(newNode1.getGuideOptionList());
-        assertNotNull(newNode2.getGuideOptionList());
+    void fnc02FindNodePositionReturnsEmptyForUnknownNodeId() throws IOException {
+        assertEquals(Optional.empty(), fileNodeCreator.findNodePosition("missing.node"));
     }
 
     @Test
-    void nodeNotFoundTest() {
-        String node = "oaeriuögwegchcilcö";
-        Optional<Node> emptyNode = fileNodeCreator.getNode(node);
-        assertTrue(emptyNode.isEmpty());
+    void fnc01GetNodeReturnsCompleteNodeForValidId() {
+        Optional<Node> result = fileNodeCreator.getNode("start.self");
+
+        assertTrue(result.isPresent());
+        Node node = result.get();
+        assertEquals("start.self", node.getNodeID());
+        assertEquals("start.self.title", node.getTitle());
+        assertEquals(1, node.getContentList().size());
+        assertEquals(1, node.getGuideOptionList().size());
     }
 
     @Test
-    void getNodeWithEmptyIDTest() {
-        Optional<Node> emptyNode = fileNodeCreator.getNode("");
-        assertTrue(emptyNode.isEmpty());
+    void fnc02GetNodeReturnsEmptyForUnknownId() {
+        Optional<Node> result = fileNodeCreator.getNode("missing.node");
+
+        assertTrue(result.isEmpty());
     }
 
     @Test
-    void getNodeWithNullIDTest() {
-        Optional<Node> emptyNode = fileNodeCreator.getNode(null);
-        assertTrue(emptyNode.isEmpty());
+    void fnc03GetNodeReturnsEmptyForEmptyId() {
+        Optional<Node> result = fileNodeCreator.getNode("");
+
+        assertTrue(result.isEmpty());
     }
 
     @Test
-    void missingFileReturnsEmptyTest() {
+    void fnc04GetNodeReturnsEmptyForNullId() {
+        Optional<Node> result = fileNodeCreator.getNode(null);
+
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void fnc05GetNodeReturnsEmptyWhenFileIsMissing() {
         FileNodeCreator missingFileCreator = new FileNodeCreator("src/main/resources/test/missing.csv");
-        Optional<Node> emptyNode = missingFileCreator.getNode("Nodeid");
-        assertTrue(emptyNode.isEmpty());
+        Optional<Node> result = missingFileCreator.getNode("start.self");
+
+        assertTrue(result.isEmpty());
     }
 
     @Test
-    void fileWithWrongDelimiterOrMissingTitleTest() throws IOException {
-        File tempFile = File.createTempFile("invalid_nodes", ".csv");
+    void fnc06GetNodeReturnsEmptyForWrongDelimiter() throws IOException {
+        File file = createTempNodeFile(
+                "Node,InvalidNodeID\n",
+                "Title,Invalid title\n",
+                "End\n"
+        );
+
+        FileNodeCreator invalidCreator = new FileNodeCreator(file.getAbsolutePath());
+        Optional<Node> result = invalidCreator.getNode("InvalidNodeID");
+
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void fnc07GetNodeReturnsEmptyForMalformedOptionLine() throws IOException {
+        File file = createTempNodeFile(
+                "Node;start\n",
+                "Title;start.title\n",
+                "Option;option.without.target\n",
+                "End\n"
+        );
+
+        FileNodeCreator invalidCreator = new FileNodeCreator(file.getAbsolutePath());
+        Optional<Node> result = invalidCreator.getNode("start");
+
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void fnc08GetNodeReturnsEmptyForMissingTitle() throws IOException {
+        File file = createTempNodeFile(
+                "Node;start\n",
+                "Content;start.content\n",
+                "End\n"
+        );
+
+        FileNodeCreator invalidCreator = new FileNodeCreator(file.getAbsolutePath());
+        Optional<Node> result = invalidCreator.getNode("start");
+
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void fnc09GetNodeReturnsEmptyForMalformedContentLine() throws IOException {
+        File file = createTempNodeFile(
+                "Node;start\n",
+                "Title;start.title\n",
+                "Content\n",
+                "End\n"
+        );
+
+        FileNodeCreator invalidCreator = new FileNodeCreator(file.getAbsolutePath());
+        Optional<Node> result = invalidCreator.getNode("start");
+
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void fnc10GetNodeReturnsEmptyWhenEndMarkerIsMissing() throws IOException {
+        File file = createTempNodeFile(
+                "Node;start\n",
+                "Title;start.title\n",
+                "Content;start.content\n"
+        );
+
+        FileNodeCreator invalidCreator = new FileNodeCreator(file.getAbsolutePath());
+        Optional<Node> result = invalidCreator.getNode("start");
+
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void fnc11GetNodeReturnsEmptyWhenContentIsMissing() throws IOException {
+        File file = createTempNodeFile(
+                "Node;start\n",
+                "Title;start.title\n",
+                "End;\n"
+        );
+
+        FileNodeCreator invalidCreator = new FileNodeCreator(file.getAbsolutePath());
+        Optional<Node> result = invalidCreator.getNode("start");
+
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void fnc12GetNodeReturnsEmptyForMalformedNodeLine() throws IOException {
+        File file = createTempNodeFile(
+                "Node;start;unexpected\n",
+                "Title;start.title\n",
+                "Content;start.content\n",
+                "End;\n"
+        );
+
+        FileNodeCreator invalidCreator = new FileNodeCreator(file.getAbsolutePath());
+
+        assertEquals(Optional.empty(), invalidCreator.findNodePosition("start"));
+        assertTrue(invalidCreator.getNode("start").isEmpty());
+    }
+
+    @Test
+    void fnc13GetNodeReturnsEmptyForMalformedEndLine() throws IOException {
+        File file = createTempNodeFile(
+                "Node;start\n",
+                "Title;start.title\n",
+                "Content;start.content\n",
+                "End;unexpected\n"
+        );
+
+        FileNodeCreator invalidCreator = new FileNodeCreator(file.getAbsolutePath());
+        Optional<Node> result = invalidCreator.getNode("start");
+
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void fnc14GetNodeReturnsEmptyForBlankOptionTarget() throws IOException {
+        File file = createTempNodeFile(
+                "Node;stat\n",
+                "Title;start.title\n",
+                "Content;start.content\n",
+                "Option;option.blank; \n",
+                "End;\n"
+        );
+
+        FileNodeCreator invalidCreator = new FileNodeCreator(file.getAbsolutePath());
+        Optional<Node> result = invalidCreator.getNode("start");
+
+        assertTrue(result.isEmpty());
+    }
+
+    private File createTempNodeFile(String... lines) throws IOException {
+        File tempFile = File.createTempFile("nodes", ".csv");
         tempFile.deleteOnExit();
 
         try (FileWriter writer = new FileWriter(tempFile)) {
-            writer.write("Node,InvalidNodeID\n"); // Wrong delimiter
-            writer.write("Node\n"); // Missing ID
-            writer.write("Node;\n"); // Empty ID
-            writer.write("Node;TestTitleMissing\n");
-            writer.write("Title\n"); // Missing title
-            writer.write("End\n");
-            writer.write("Node;TestContentMissing\n");
-            writer.write("Content\n"); // Missing content
-            writer.write("End\n");
-            writer.write("Node;TestOptionMissing\n");
-            writer.write("Option;OptionText\n"); // Missing target node ID
-            writer.write("End\n");
+            for (String line : lines) {
+                writer.write(line);
+            }
         }
 
-        FileNodeCreator invalidCreator = new FileNodeCreator(tempFile.getAbsolutePath());
-        
-        assertTrue(invalidCreator.getNode("InvalidNodeID").isEmpty());
-        assertTrue(invalidCreator.getNode("TestTitleMissing").isEmpty());
-        assertTrue(invalidCreator.getNode("TestContentMissing").isEmpty());
-        assertTrue(invalidCreator.getNode("TestOptionMissing").isEmpty());
+        return tempFile;
     }
 }

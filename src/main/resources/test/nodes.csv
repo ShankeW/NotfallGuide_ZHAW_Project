@@ -1,11 +1,13 @@
-Node;Nodeid
+Node;start.self
+Title;start.self.title
 Content;$textid
-Option;$textid;Nodeid2
+Option;$textid;start.other
 End;
 
-Node;Nodeid2
+Node;start.other
+Title;start.other.title
 Content;$textid
 Content;$textid2
-Option;$textid;Nodeid
-Option;$testid;Nodeid3
+Option;$textid;start.self
+Option;$testid;missing.node
 End;

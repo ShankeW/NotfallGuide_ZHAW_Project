@@ -147,7 +147,6 @@ Automatische Tests werden mit JUnit 5 ausgeführt. JavaFX-Komponenten werden dor
 | FNC-12 | Testdatei mit malformed `Node`-Zeile | Position und Node laden | keine Position und keine Node werden akzeptiert | `fnc12GetNodeReturnsEmptyForMalformedNodeLine` |
 | FNC-13 | Testdatei mit malformed `End`-Zeile | Node laden | keine Node wird akzeptiert | `fnc13GetNodeReturnsEmptyForMalformedEndLine` |
 | FNC-14 | Testdatei mit blankem Optionsziel | Node laden | keine Node wird akzeptiert | `fnc14GetNodeReturnsEmptyForBlankOptionTarget` |
-| FNC-15 | Standarddatei vorhanden | alle Nodes und Optionsziele prüfen | alle Nodes sind ladbar und alle Ziele existieren | `fnc15DefaultGuideFileContainsOnlyResolvableOptionTargets` |
 | HP-01 | Home-FXML-Felder gesetzt | Controller initialisieren | Buttons und Sprachmenü werden konfiguriert | `hp01InitializeConfiguresHomeButtonsAndLanguageMenu` |
 | HP-02 | Home-FXML-Felder gesetzt | Englisch wählen | Home-Texte wechseln auf Englisch | `hp02SwitchLanguageUpdatesHomeTexts` |
 | GP-01 | Mock liefert Start-Node | Seite bauen | Titel, Text und Option werden angezeigt | `gp01BuildPageShowsValidStartNode` |
