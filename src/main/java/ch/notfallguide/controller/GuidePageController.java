@@ -80,6 +80,11 @@ public class GuidePageController {
         content.setSpacing(20);
     }
 
+    /**
+     * Clears the current guide content and renders all visible sections of the given node.
+     *
+     * @param node node whose title, instructions, and guide options should be displayed.
+     */
     private void showNode(Node node) {
         content.getChildren().clear();
 
@@ -100,6 +105,12 @@ public class GuidePageController {
         }
     }
 
+    /**
+     * Creates the header area for a guide node.
+     *
+     * @param node node that provides the localized title resource key.
+     * @return hero section containing the step label and node title.
+     */
     private StackPane createHero(Node node){
         StackPane hero = new StackPane();
         hero.getStyleClass().add("guide-hero");
@@ -136,6 +147,12 @@ public class GuidePageController {
         return hero;
     }
 
+    /**
+     * Creates an instruction card from the content entries of a node.
+     *
+     * @param node node whose content resource keys should be resolved and displayed.
+     * @return instruction card containing the localized content lines.
+     */
     private VBox createInfoCard(Node node){
         List<String> contentLines = node.getContentList().stream()
                 .map(this::getResourceString)
@@ -143,6 +160,12 @@ public class GuidePageController {
         return new StepInstructionCard(contentLines);
     }
 
+    /**
+     * Creates a one-column grid with a navigation button for each guide option.
+     *
+     * @param node node whose guide options should be rendered.
+     * @return grid containing all option buttons.
+     */
     private GridPane createOptionGrid(Node node){
         GridPane grid = new GridPane();
         grid.getStyleClass().add("option-grid");
@@ -166,6 +189,12 @@ public class GuidePageController {
         return grid;
     }
 
+    /**
+     * Creates a button for one guide option and wires it to the target node.
+     *
+     * @param guideOption option that provides the label resource key and target node ID.
+     * @return button that navigates to the option's target node.
+     */
     private Button createOptionButton(GuideOption guideOption){
         String text = getResourceString(guideOption.content());
         Button button = new Button();
@@ -199,6 +228,11 @@ public class GuidePageController {
         return button;
     }
 
+    /**
+     * Creates the static support note shown below the guide options.
+     *
+     * @return support card with localized title and text.
+     */
     private HBox createSupportCard(){
         HBox supportCard = new HBox(12);
         supportCard.setAlignment(Pos.CENTER_LEFT);
@@ -224,6 +258,12 @@ public class GuidePageController {
         return supportCard;
     }
 
+    /**
+     * Resolves a resource key through the configured resource bundle.
+     *
+     * @param resourceID key that should be looked up.
+     * @return localized string, or the key itself when no usable resource exists.
+     */
     private String getResourceString(String resourceID){
         try{
             String resourceString = this.resourceBundle.getString(resourceID);
@@ -236,6 +276,11 @@ public class GuidePageController {
         }
     }
 
+    /**
+     * Replaces the page content with a styled error message.
+     *
+     * @param message message that should be displayed to the user.
+     */
     private void showError(String message) {
         content.getChildren().clear();
         Label errorMessage = new Label(message);
@@ -244,6 +289,9 @@ public class GuidePageController {
         content.getChildren().add(errorMessage);
     }
 
+    /**
+     * Navigates to the previous guide node or back to the home screen when no history exists.
+     */
     private void backHistory(){
         if (history.isEmpty()){
             SceneManager.switchToHome();
@@ -252,14 +300,29 @@ public class GuidePageController {
         buildPage(history.pop().getNodeID(), false);
     }
 
+    /**
+     * Returns the content container used by this controller.
+     *
+     * @return VBox that contains the dynamically generated guide content.
+     */
     public VBox getContent() {
         return content;
     }
 
+    /**
+     * Sets the content container for this controller.
+     *
+     * @param content VBox that should contain the dynamically generated guide content.
+     */
     public void setContent(VBox content) {
         this.content = content;
     }
 
+    /**
+     * Sets the resource bundle used to resolve visible guide text.
+     *
+     * @param bundle resource bundle for localized guide strings.
+     */
     public void setResourceBundle(ResourceBundle bundle){
         this.resourceBundle = bundle;
     }
