@@ -9,6 +9,11 @@ import javafx.stage.Stage;
 public class NotfallGuide extends Application {
 
     /**
+     * Creates an instance for this class.
+     */
+    public NotfallGuide(){}
+
+    /**
      * Starts the JavaFX application.
      *
      * @param args command line arguments

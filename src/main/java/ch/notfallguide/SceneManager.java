@@ -19,6 +19,11 @@ public class SceneManager {
     private static Stage stage;
 
     /**
+     * Creates an instance for this class.
+     */
+    public SceneManager(){}
+
+    /**
      * Sets the primary JavaFX stage.
      *
      * @param primaryStage primary stage
