@@ -1,38 +1,13 @@
 package ch.notfallguide.model;
 
-import javafx.application.Platform;
-
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.BeforeEach;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
-
-import java.util.Optional;
-
-import ch.notfallguide.AppConstants;
 
 class GuideOptionTest {
 
-    private NodeCreator nodeCreator;
-
-    @BeforeAll
-    static void initJavaFX() {
-        try {
-            Platform.startup(() -> {});
-        } catch (IllegalStateException ignored) {
-        }
-    }
-
-    @BeforeEach
-    void setUp() {
-        nodeCreator = mock(NodeCreator.class);
-    }
-
     @Test
-    void guideOptionStoresContentAndNodeIdTest() {
+    void go01GuideOptionStoresContentAndNodeId() {
         GuideOption option = new GuideOption("Yes", "call.144");
 
         assertEquals("Yes", option.content());
@@ -40,22 +15,20 @@ class GuideOptionTest {
     }
 
     @Test
-    void emptyContentInvalidTest() {
+    void go02GuideOptionRejectsBlankContent() {
         assertThrows(IllegalArgumentException.class, () -> new GuideOption("", "1"));
+        assertThrows(IllegalArgumentException.class, () -> new GuideOption(" ", "1"));
     }
 
     @Test
-    void emptyNodeIDNotPointingToNullTest() {
-        GuideOption option = new GuideOption("Option", "");
-
-        assertEquals(AppConstants.DEFAULT_NODE_ID, option.nodeID());
+    void go04GuideOptionRejectsBlankNodeId() {
+        assertThrows(IllegalArgumentException.class, () -> new GuideOption("Option", ""));
+        assertThrows(IllegalArgumentException.class, () -> new GuideOption("Option", " "));
     }
 
     @Test
-    void invalidNodeIDTest() {
-        GuideOption option = new GuideOption("Option", "nonExistingNodeID");
-        when(nodeCreator.getNode("nonExistingNodeID")).thenReturn(Optional.empty()); // null is returnd if next nodeID does not exist
-
-        assertNotNull(option.nodeID());
+    void go03GuideOptionRejectsNullValues() {
+        assertThrows(NullPointerException.class, () -> new GuideOption(null, "next"));
+        assertThrows(NullPointerException.class, () -> new GuideOption("Option", null));
     }
 }

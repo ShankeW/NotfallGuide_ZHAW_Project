@@ -1,8 +1,13 @@
 package ch.notfallguide.model;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
+/**
+ * Represents one step in the emergency guide.
+ */
 public class Node {
 
     private final String nodeID;
@@ -15,6 +20,9 @@ public class Node {
      * @param nodeID Sets the Node ID to the given String.
      */
     public Node(String nodeID) {
+        if (nodeID == null || nodeID.isBlank()) {
+            throw new IllegalArgumentException("Node ID must not be empty");
+        }
         this.nodeID = nodeID;
         contentList = new ArrayList<>();
         guideOptionList = new ArrayList<>();
@@ -33,6 +41,9 @@ public class Node {
      * @param title the new title string.
      */
     public void setTitle(String title) {
+        if (title == null || title.isBlank()) {
+            throw new IllegalArgumentException("Title must not be empty");
+        }
         this.title = title;
     }
 
@@ -49,6 +60,9 @@ public class Node {
      * @param content the content to be added.
      */
     public void addContent(String content) {
+        if (content == null || content.isBlank()) {
+            throw new IllegalArgumentException("Content must not be empty");
+        }
         contentList.add(content);
     }
 
@@ -57,7 +71,7 @@ public class Node {
      * @param guideOption the guide option to be added.
      */
     public void addGuideOption(GuideOption guideOption) {
-        guideOptionList.add(guideOption);
+        guideOptionList.add(Objects.requireNonNull(guideOption, "Guide option must not be null"));
     }
 
     /**
@@ -65,7 +79,7 @@ public class Node {
      * @return guide option list.
      */
     public List<GuideOption> getGuideOptionList() {
-        return guideOptionList;
+        return Collections.unmodifiableList(guideOptionList);
     }
 
     /**
@@ -73,6 +87,6 @@ public class Node {
      * @return content list.
      */
     public List<String> getContentList() {
-        return contentList;
+        return Collections.unmodifiableList(contentList);
     }
 }
