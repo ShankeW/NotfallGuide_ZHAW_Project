@@ -1,4 +1,4 @@
-Node;Nodeid
+Node;start.self
 Title;start.self.title
 Content;start.self.c1
 Content;start.self.c2
@@ -12,7 +12,7 @@ Option;option.poisoning;poisoning
 Option;option.fall;fall
 End;
 
-Node;Nodeid2
+Node;start.other
 Title;start.other.title
 Content;start.other.c1
 Content;start.other.c2

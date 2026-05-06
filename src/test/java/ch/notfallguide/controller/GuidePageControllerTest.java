@@ -1,11 +1,11 @@
 package ch.notfallguide.controller;
+
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.ResourceBundle;
 
-import ch.notfallguide.AppConstants;
-import ch.notfallguide.IO.FileNodeCreator;
 import ch.notfallguide.model.GuideOption;
 import ch.notfallguide.model.Node;
 import ch.notfallguide.model.NodeCreator;
@@ -20,6 +20,9 @@ import javafx.scene.text.Text;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
+import java.lang.reflect.Field;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -28,8 +31,8 @@ import static org.mockito.Mockito.when;
 
 public class GuidePageControllerTest {
 
-    NodeCreator MockNodeCreator;
-    GuidePageController GPcontroller;
+    private NodeCreator mockNodeCreator;
+    private GuidePageController guidePageController;
 
     @BeforeAll
     public static void initJavaFX() {
@@ -42,22 +45,22 @@ public class GuidePageControllerTest {
 
     @BeforeEach
     public void setup() {
-        MockNodeCreator = Mockito.mock(FileNodeCreator.class);
-        GPcontroller = new GuidePageController(MockNodeCreator);
-        GPcontroller.setContent(new VBox());
-        GPcontroller.initialize();
+        mockNodeCreator = Mockito.mock(NodeCreator.class);
+        guidePageController = new GuidePageController(mockNodeCreator);
+        guidePageController.setContent(new VBox());
+        guidePageController.initialize();
     }
 
     @Test
-    public void validStartNodeTest() {
+    public void gp01BuildPageShowsValidStartNode() {
         Node startNode = new Node("2");
         startNode.setTitle("2");
         startNode.addContent("Start node content");
         startNode.addGuideOption(new GuideOption("Start node content on the button", "2"));
-        when(MockNodeCreator.getNode("2")).thenReturn(Optional.of(startNode));
-        VBox content = GPcontroller.getContent();
+        when(mockNodeCreator.getNode("2")).thenReturn(Optional.of(startNode));
+        VBox content = guidePageController.getContent();
 
-        GPcontroller.buildPage(startNode.getNodeID(), true);
+        guidePageController.buildPage(startNode.getNodeID(), true);
 
         assertEquals(5, content.getChildren().size());
         assertTrue(containsLabelWithText(content, startNode.getNodeID()));
@@ -66,7 +69,7 @@ public class GuidePageControllerTest {
     }
 
     @Test
-    public void validDestinationNodeTest() {
+    public void gp02ClickingOptionShowsDestinationNode() {
         Node startNode = new Node("1");
         startNode.setTitle("1");
         startNode.addContent("Line");
@@ -74,60 +77,81 @@ public class GuidePageControllerTest {
         Node nextNode = new Node("2");
         nextNode.setTitle("Next Title");
         nextNode.addContent("Next content");
-        when(MockNodeCreator.getNode("1")).thenReturn(Optional.of(startNode));
-        when(MockNodeCreator.getNode("2")).thenReturn(Optional.of(nextNode));
+        when(mockNodeCreator.getNode("1")).thenReturn(Optional.of(startNode));
+        when(mockNodeCreator.getNode("2")).thenReturn(Optional.of(nextNode));
 
-        GPcontroller.buildPage("1", false);
+        guidePageController.buildPage("1", false);
 
-        Button button = findButtons(GPcontroller.getContent()).getFirst();
-        button.fire(); // Simulate button click
-        assertTrue(containsLabelWithText(GPcontroller.getContent(), "Next Title"));
+        Button button = findButtons(guidePageController.getContent()).getFirst();
+        button.fire();
+        assertTrue(containsLabelWithText(guidePageController.getContent(), "Next Title"));
     }
 
     @Test
-    public void unknownNodeIDReturnsErrorInfoTest() {
-        when(MockNodeCreator.getNode("missing")).thenReturn(Optional.empty());
+    public void gp03BuildPageShowsErrorForUnknownNodeId() {
+        when(mockNodeCreator.getNode("missing")).thenReturn(Optional.empty());
 
-        GPcontroller.setResourceBundle(ResourceBundle.getBundle("guide", java.util.Locale.ENGLISH));
-        GPcontroller.buildPage("missing", true);
+        guidePageController.setResourceBundle(ResourceBundle.getBundle("guide", Locale.ENGLISH));
+        guidePageController.buildPage("missing", true);
 
-        VBox content = GPcontroller.getContent();
+        VBox content = guidePageController.getContent();
         assertEquals(1, content.getChildren().size());
         Label message = (Label) content.getChildren().getFirst();
-        assertEquals(ResourceBundle.getBundle("guide", java.util.Locale.ENGLISH).getString("guide.error"), message.getText());
+        assertEquals(ResourceBundle.getBundle("guide", Locale.ENGLISH).getString("guide.error"), message.getText());
     }
 
     @Test
-    public void emptyNodeIDReturnsErrorInfotTest() {
-        when(MockNodeCreator.getNode("")).thenReturn(Optional.empty());
+    public void gp04BuildPageShowsErrorForEmptyNodeId() {
+        when(mockNodeCreator.getNode("")).thenReturn(Optional.empty());
 
-        GPcontroller.setResourceBundle(ResourceBundle.getBundle("guide", java.util.Locale.ENGLISH));
-        GPcontroller.buildPage("", false);
+        guidePageController.setResourceBundle(ResourceBundle.getBundle("guide", Locale.ENGLISH));
+        guidePageController.buildPage("", false);
 
-        VBox content = GPcontroller.getContent();
+        VBox content = guidePageController.getContent();
         assertEquals(1, content.getChildren().size());
         Label message = (Label) content.getChildren().getFirst();
-        assertEquals(ResourceBundle.getBundle("guide", java.util.Locale.ENGLISH).getString("guide.error"), message.getText());
+        assertEquals(ResourceBundle.getBundle("guide", Locale.ENGLISH).getString("guide.error"), message.getText());
     }
 
     @Test
-    public void guideOptionPointsToUnknownTargetNodeTest() {
+    public void gp05ClickingOptionWithMissingTargetShowsError() {
         Node startNode = new Node("1");
         startNode.setTitle("1");
         startNode.addContent("Line");
-        startNode.addGuideOption(new GuideOption("Next", "2")); // Fixed node ID to not be empty
-        when(MockNodeCreator.getNode("1")).thenReturn(Optional.of(startNode));
-        when(MockNodeCreator.getNode("2")).thenReturn(Optional.empty());
+        startNode.addGuideOption(new GuideOption("Next", "missing"));
+        when(mockNodeCreator.getNode("1")).thenReturn(Optional.of(startNode));
+        when(mockNodeCreator.getNode("missing")).thenReturn(Optional.empty());
 
-        GPcontroller.setResourceBundle(ResourceBundle.getBundle("guide", java.util.Locale.ENGLISH));
-        GPcontroller.buildPage("1", false);
-        Button button = findButtons(GPcontroller.getContent()).getFirst();
+        guidePageController.setResourceBundle(ResourceBundle.getBundle("guide", Locale.ENGLISH));
+        guidePageController.buildPage("1", false);
+        Button button = findButtons(guidePageController.getContent()).getFirst();
         button.fire();
 
-        VBox content = GPcontroller.getContent();
+        VBox content = guidePageController.getContent();
         assertEquals(1, content.getChildren().size());
         Label message = (Label) content.getChildren().getFirst();
-        assertEquals(ResourceBundle.getBundle("guide", java.util.Locale.ENGLISH).getString("guide.error"), message.getText());
+        assertEquals(ResourceBundle.getBundle("guide", Locale.ENGLISH).getString("guide.error"), message.getText());
+    }
+
+    @Test
+    public void gp06BackButtonReturnsToPreviousNode() throws NoSuchFieldException, IllegalAccessException {
+        Node startNode = new Node("1");
+        startNode.setTitle("Start Title");
+        startNode.addContent("Start content");
+        startNode.addGuideOption(new GuideOption("Next", "2"));
+        Node nextNode = new Node("2");
+        nextNode.setTitle("Next Title");
+        nextNode.addContent("Next content");
+        when(mockNodeCreator.getNode("1")).thenReturn(Optional.of(startNode));
+        when(mockNodeCreator.getNode("2")).thenReturn(Optional.of(nextNode));
+
+        guidePageController.buildPage("1", false);
+        findButtons(guidePageController.getContent()).getFirst().fire();
+        assertTrue(containsLabelWithText(guidePageController.getContent(), "Next Title"));
+
+        getBackButton().fire();
+
+        assertTrue(containsLabelWithText(guidePageController.getContent(), "Start Title"));
     }
 
     private List<Button> findButtons(javafx.scene.Node root) {
@@ -172,6 +196,12 @@ public class GuidePageControllerTest {
             }
         }
         return false;
+    }
+
+    private Button getBackButton() throws NoSuchFieldException, IllegalAccessException {
+        Field backButtonField = GuidePageController.class.getDeclaredField("backButton");
+        backButtonField.setAccessible(true);
+        return (Button) backButtonField.get(guidePageController);
     }
   
 }
