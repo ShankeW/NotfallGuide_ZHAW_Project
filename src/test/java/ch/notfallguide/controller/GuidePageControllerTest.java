@@ -88,26 +88,26 @@ public class GuidePageControllerTest {
     public void unknownNodeIDReturnsErrorInfoTest() {
         when(MockNodeCreator.getNode("missing")).thenReturn(Optional.empty());
 
-        GPcontroller.setResourceBundle(ResourceBundle.getBundle("guide"));
+        GPcontroller.setResourceBundle(ResourceBundle.getBundle("guide", java.util.Locale.ENGLISH));
         GPcontroller.buildPage("missing", true);
 
         VBox content = GPcontroller.getContent();
         assertEquals(1, content.getChildren().size());
         Label message = (Label) content.getChildren().getFirst();
-        assertEquals(ResourceBundle.getBundle("guide").getString("guide.error"), message.getText());
+        assertEquals(ResourceBundle.getBundle("guide", java.util.Locale.ENGLISH).getString("guide.error"), message.getText());
     }
 
     @Test
     public void emptyNodeIDReturnsErrorInfotTest() {
         when(MockNodeCreator.getNode("")).thenReturn(Optional.empty());
 
-        GPcontroller.setResourceBundle(ResourceBundle.getBundle("guide"));
+        GPcontroller.setResourceBundle(ResourceBundle.getBundle("guide", java.util.Locale.ENGLISH));
         GPcontroller.buildPage("", false);
 
         VBox content = GPcontroller.getContent();
         assertEquals(1, content.getChildren().size());
         Label message = (Label) content.getChildren().getFirst();
-        assertEquals(ResourceBundle.getBundle("guide").getString("guide.error"), message.getText());
+        assertEquals(ResourceBundle.getBundle("guide", java.util.Locale.ENGLISH).getString("guide.error"), message.getText());
     }
 
     @Test
@@ -115,11 +115,11 @@ public class GuidePageControllerTest {
         Node startNode = new Node("1");
         startNode.setTitle("1");
         startNode.addContent("Line");
-        startNode.addGuideOption(new GuideOption("Next", ""));
+        startNode.addGuideOption(new GuideOption("Next", "2")); // Fixed node ID to not be empty
         when(MockNodeCreator.getNode("1")).thenReturn(Optional.of(startNode));
-        when(MockNodeCreator.getNode(AppConstants.DEFAULT_NODE_ID)).thenReturn(Optional.empty());
+        when(MockNodeCreator.getNode("2")).thenReturn(Optional.empty());
 
-        GPcontroller.setResourceBundle(ResourceBundle.getBundle("guide"));
+        GPcontroller.setResourceBundle(ResourceBundle.getBundle("guide", java.util.Locale.ENGLISH));
         GPcontroller.buildPage("1", false);
         Button button = findButtons(GPcontroller.getContent()).getFirst();
         button.fire();
@@ -127,7 +127,7 @@ public class GuidePageControllerTest {
         VBox content = GPcontroller.getContent();
         assertEquals(1, content.getChildren().size());
         Label message = (Label) content.getChildren().getFirst();
-        assertEquals(ResourceBundle.getBundle("guide").getString("guide.error"), message.getText());
+        assertEquals(ResourceBundle.getBundle("guide", java.util.Locale.ENGLISH).getString("guide.error"), message.getText());
     }
 
     private List<Button> findButtons(javafx.scene.Node root) {

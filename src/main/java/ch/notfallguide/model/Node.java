@@ -1,6 +1,7 @@
 package ch.notfallguide.model;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class Node {
@@ -15,6 +16,9 @@ public class Node {
      * @param nodeID Sets the Node ID to the given String.
      */
     public Node(String nodeID) {
+        if (nodeID == null || nodeID.isBlank()) {
+            throw new IllegalArgumentException("NodeID cannot be null or blank");
+        }
         this.nodeID = nodeID;
         contentList = new ArrayList<>();
         guideOptionList = new ArrayList<>();
@@ -49,7 +53,9 @@ public class Node {
      * @param content the content to be added.
      */
     public void addContent(String content) {
-        contentList.add(content);
+        if (content != null) {
+            contentList.add(content);
+        }
     }
 
     /**
@@ -57,7 +63,9 @@ public class Node {
      * @param guideOption the guide option to be added.
      */
     public void addGuideOption(GuideOption guideOption) {
-        guideOptionList.add(guideOption);
+        if (guideOption != null) {
+            guideOptionList.add(guideOption);
+        }
     }
 
     /**
@@ -65,7 +73,7 @@ public class Node {
      * @return guide option list.
      */
     public List<GuideOption> getGuideOptionList() {
-        return guideOptionList;
+        return Collections.unmodifiableList(guideOptionList);
     }
 
     /**
@@ -73,6 +81,6 @@ public class Node {
      * @return content list.
      */
     public List<String> getContentList() {
-        return contentList;
+        return Collections.unmodifiableList(contentList);
     }
 }

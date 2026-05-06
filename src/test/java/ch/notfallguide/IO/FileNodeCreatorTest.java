@@ -85,15 +85,25 @@ public class FileNodeCreatorTest {
         tempFile.deleteOnExit();
 
         try (FileWriter writer = new FileWriter(tempFile)) {
-            writer.write("Node,InvalidNodeID\n");
-            writer.write("WrongDelimiter,Text\n");
+            writer.write("Node,InvalidNodeID\n"); // Wrong delimiter
+            writer.write("Node\n"); // Missing ID
+            writer.write("Node;\n"); // Empty ID
+            writer.write("Node;TestTitleMissing\n");
+            writer.write("Title\n"); // Missing title
+            writer.write("End\n");
+            writer.write("Node;TestContentMissing\n");
+            writer.write("Content\n"); // Missing content
+            writer.write("End\n");
+            writer.write("Node;TestOptionMissing\n");
+            writer.write("Option;OptionText\n"); // Missing target node ID
             writer.write("End\n");
         }
 
         FileNodeCreator invalidCreator = new FileNodeCreator(tempFile.getAbsolutePath());
-        Optional<Node> result = invalidCreator.getNode("InvalidNodeID");
         
-        // Node, InvalidNodeID won't be split properly
-        assertTrue(result.isEmpty());
+        assertTrue(invalidCreator.getNode("InvalidNodeID").isEmpty());
+        assertTrue(invalidCreator.getNode("TestTitleMissing").isEmpty());
+        assertTrue(invalidCreator.getNode("TestContentMissing").isEmpty());
+        assertTrue(invalidCreator.getNode("TestOptionMissing").isEmpty());
     }
 }

@@ -40,9 +40,9 @@ public class FileNodeCreator implements NodeCreator {
      */
     @Override
     public Optional<Node> getNode(String nodeID) {
-        BufferedReader reader;
-        try {
-            reader = new BufferedReader(new FileReader(nodeFile));
+        if (nodeID == null || nodeID.isBlank()) return Optional.empty();
+
+        try (BufferedReader reader = new BufferedReader(new FileReader(nodeFile))) {
             Optional<Integer> nodePosition = findNodePosition(nodeID);
             if (nodePosition.isEmpty()){
                 return Optional.empty();
@@ -53,33 +53,37 @@ public class FileNodeCreator implements NodeCreator {
                 reader.readLine();
             }
 
-            Node newNode = buildNode(reader, nodeID);
+            Optional<Node> newNode = buildNode(reader, nodeID);
             reader.close();
-            return Optional.of(newNode);
+            return newNode; 
         } catch (IOException e){
             return Optional.empty();
         }
     }
 
-    private Node buildNode(BufferedReader reader, String nodeID) throws IOException {
+    private Optional<Node> buildNode(BufferedReader reader, String nodeID) throws IOException {
         Node newNode = new Node(nodeID);
         String currentLine;
 
         contentLoop: while ((currentLine = reader.readLine()) != null) {
             String[] currentLineContentArray = getLineAsArray(currentLine);
+            if (currentLineContentArray.length == 0) continue;
 
             switch (currentLineContentArray[0]) {
                 case "Title":
+                    if (currentLineContentArray.length < 2) return Optional.empty();
                     newNode.setTitle(currentLineContentArray[1]);
                     break;
 
                 case "Content":
+                    if (currentLineContentArray.length < 2) return Optional.empty();
                     for (int i = 1; i < currentLineContentArray.length; i++) {
                         newNode.addContent(currentLineContentArray[i]);
                     }
                     break;
 
                 case "Option":
+                    if (currentLineContentArray.length < 3) return Optional.empty();
                     GuideOption guideOption = new GuideOption(currentLineContentArray[1], currentLineContentArray[2]);
                     newNode.addGuideOption(guideOption);
                     break;
@@ -89,7 +93,7 @@ public class FileNodeCreator implements NodeCreator {
                     break contentLoop;
             }
         }
-        return newNode;
+        return Optional.of(newNode);
     }
 
     /**
@@ -99,20 +103,20 @@ public class FileNodeCreator implements NodeCreator {
      * @throws IOException if file cannot be read by File Reader.
      */
     public Optional<Integer> findNodePosition(String nodeID) throws IOException {
-        BufferedReader reader = new BufferedReader(new FileReader(nodeFile));
-        String currentLine;
-        int currentPosition = 0;
+        try (BufferedReader reader = new BufferedReader(new FileReader(nodeFile))) {
+            String currentLine;
+            int currentPosition = 0;
 
-        while ((currentLine = reader.readLine()) != null) {
-            String[] stringList = getLineAsArray(currentLine);
-            if (stringList[0].equals("Node") && stringList[1].equals(nodeID)) {
-                reader.close();
-                return Optional.of(currentPosition);
+            while ((currentLine = reader.readLine()) != null) {
+                String[] stringList = getLineAsArray(currentLine);
+                if (stringList.length > 1 && stringList[0].equals("Node") && stringList[1].equals(nodeID)) {
+                    reader.close();
+                    return Optional.of(currentPosition);
+                }
+                currentPosition++;
             }
-            currentPosition++;
+            reader.close();
         }
-
-        reader.close();
         return Optional.empty();
     }
 
