@@ -5,7 +5,6 @@ import java.util.Locale;
 
 /**
  * Verwaltet die aktuell ausgewählte Sprache der Anwendung.
- *
  * Diese Klasse ermöglicht das Wechseln zwischen unterstützten
  * Sprachen sowie das zyklische Durchschalten der verfügbaren Locales.
  */
@@ -30,7 +29,6 @@ public final class LanguageSelector {
 
     /**
      * Wechselt die aktuelle Sprache der Anwendung.
-     *
      * Die Sprache wird nur geändert, wenn das übergebene Locale
      * unterstützt wird und nicht null ist.
      *
@@ -44,7 +42,6 @@ public final class LanguageSelector {
 
     /**
      * Wechselt zur nächsten verfügbaren Sprache.
-     *
      * Wenn das Ende der Liste erreicht wird,
      * beginnt die Auswahl wieder von vorne.
      */
