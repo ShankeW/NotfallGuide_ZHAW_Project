@@ -40,10 +40,10 @@ Der HTML-Coverage-Report liegt danach unter `build/reports/jacoco/test/html/inde
 - grosse UI-Elemente für die wichtigsten Entscheidungen
 - Deutsch und Englisch via ResourceBundles
 - Szenarien: Bewusstlosigkeit, Atemnot, Brustschmerz, starke Blutung, Verschlucken, Verbrennung, Vergiftung und Sturzverletzung
-- Notrufhinweise für 144, 112 und 145
+- Notrufhinweise für 144 (CH), 112 (EU) und 145
 - Zurück-Navigation im Guide
 
-Die Nummern `144` und `112` auf der Startseite sind bewusst als auffällige Anzeige umgesetzt, nicht als Telefon-Buttons. Die App löst keine echten Anrufe aus.
+Die Nummern `144 (CH)` und `112 (EU)` auf der Startseite sind bewusst als auffällige Anzeige umgesetzt, nicht als Telefon-Buttons. Die App löst keine echten Anrufe aus.
 
 ## Branching-Modell
 
@@ -126,6 +126,7 @@ Automatische Tests werden mit JUnit 5 ausgeführt. JavaFX-Komponenten werden dor
 | LS-EQ-01 | `LanguageSelector` | unterstützte Sprache |
 | LS-EQ-02 | `LanguageSelector` | nicht unterstützte Sprache oder `null` |
 | LS-EQ-03 | `LanguageSelector` | Sprachwechsel per Cycle und immutable Sprachliste |
+| LS-EQ-04 | `LanguageSelector` | fehlender Übersetzungs-Key |
 | SM-EQ-01 | `SceneManager` | Szenenwechsel ohne gesetzte Stage |
 | SIC-EQ-01 | `StepInstructionCard` | mehrere Schritte und Hervorhebung von Notrufnummern |
 
@@ -170,6 +171,7 @@ Automatische Tests werden mit JUnit 5 ausgeführt. JavaFX-Komponenten werden dor
 | LS-03 | Deutsch aktiv | `null` wählen | Locale bleibt Deutsch | `ls03SwitchLocaleIgnoresNull` |
 | LS-04 | Deutsch aktiv | zweimal `cycleLocale()` | Englisch, danach Deutsch | `ls04CycleLocaleCyclesThroughSupportedLocales` |
 | LS-05 | keine | unterstützte Sprachen abfragen und ändern wollen | Liste enthält Deutsch/Englisch und ist immutable | `ls05GetSupportedLanguagesReturnsImmutableSupportedLocales` |
+| LS-06 | gültiges ResourceBundle | fehlenden Key abfragen | `MissingResourceException` | `ls06MissingTranslationThrowsException` |
 | SM-01 | keine Stage gesetzt | `switchToHome()` | kein Crash, Warnung im Log | `sm01SwitchToHomeWithoutStageDoesNotThrow` |
 | SM-02 | keine Stage gesetzt | `switchToGuide("start.self")` | kein Crash, Warnung im Log | `sm02SwitchToGuideWithoutStageDoesNotThrow` |
 | SIC-01 | drei Schritte | Card erzeugen | drei Step-Zeilen und Texte vorhanden | `sic01CreatesOneStepRowForEachInstructionLine` |
@@ -177,15 +179,17 @@ Automatische Tests werden mit JUnit 5 ausgeführt. JavaFX-Komponenten werden dor
 
 ### Manuelle Akzeptanztests
 
-Diese Tests werden vor der finalen Abgabe zusätzlich durchgeklickt und mit finalem Commit im PR oder Abgabeprotokoll bestätigt.
-
 | ID | Ablauf | Erwartetes Ergebnis | Status |
 |---|---|---|---|
-| M-00 | `./gradlew run` starten | JavaFX-Anwendung erreicht `Task :run` ohne Compile- oder Ressourcenfehler | lokal geprüft am 2026-05-05, vor finalem Commit erneut prüfen |
-| M-01 | App starten, `Anderen helfen`, `Reagiert nicht`, `Notruf 144 vorbereiten` | deutsche Schritte werden angezeigt, 144-Hinweis ist sichtbar | vor finalem Commit manuell ausführen und Commit-ID eintragen |
-| M-02 | App starten, `Mir selbst helfen`, `Vergiftung`, `Tox Info 145 vorbereiten` | 145-Hinweise werden angezeigt | vor finalem Commit manuell ausführen und Commit-ID eintragen |
-| M-03 | Sprache auf Englisch wechseln, `I need help`, `Breathing trouble` | englische Texte werden angezeigt | vor finalem Commit manuell ausführen und Commit-ID eintragen |
-| M-04 | In einen Unterpunkt navigieren und Zurück drücken | vorheriger Schritt erscheint wieder | vor finalem Commit manuell ausführen und Commit-ID eintragen |
+| M-00 | `./gradlew clean test` ausführen | Build und automatische Tests laufen fehlerfrei durch | final bestanden am 2026-05-07 |
+| M-01 | `./gradlew run` starten | JavaFX-Anwendung startet ohne Compile- oder Ressourcenfehler und zeigt die Startseite | final bestanden am 2026-05-07 |
+| M-02 | Startseite prüfen | Titel, Hilfetext, Sprachwahl sowie die Hinweise zu `144 (CH)`, `112 (EU)` und `145` sind sichtbar | final bestanden am 2026-05-07 |
+| M-03 | `Anderen helfen`, `Reagiert nicht`, `Notruf 144 (CH) vorbereiten` wählen | deutsche Schritt-für-Schritt-Anleitung erscheint, Notrufnummer `144 (CH)` ist klar hervorgehoben | final bestanden am 2026-05-07 |
+| M-04 | `Mir selbst helfen`, `Vergiftung`, `Tox Info 145 vorbereiten` wählen | Vergiftungsablauf erscheint, `145` und Tox-Info-Hinweise sind sichtbar | final bestanden am 2026-05-07 |
+| M-05 | `Mir selbst helfen` öffnen und nacheinander `Atemnot`, `Brustschmerz`, `Starke Blutung`, `Verschlucken`, `Verbrennung` sowie `Sturz oder Verletzung` prüfen | alle Notfallthemen laden passende Titel und Handlungsschritte ohne fehlende Übersetzungs-Keys | final bestanden am 2026-05-07 |
+| M-06 | In einen Unterpunkt navigieren und `Zurück` drücken | vorheriger Schritt wird wieder angezeigt, ohne dass die App neu gestartet werden muss | final bestanden am 2026-05-07 |
+| M-07 | Sprache auf Englisch wechseln, `I need help`, `Breathing trouble` wählen | englische Start- und Guide-Texte erscheinen, die Navigation bleibt funktionsfähig | final bestanden am 2026-05-07 |
+| M-08 | Startseite neu öffnen und `Mir selbst helfen` sowie `Anderen helfen` vergleichen | beide Einstiege führen in denselben Leitfadenumfang, aber mit passender Selbst- bzw. Fremdhilfe-Einstiegsfrage | final bestanden am 2026-05-07 |
 
 ## Entwicklerhinweise
 

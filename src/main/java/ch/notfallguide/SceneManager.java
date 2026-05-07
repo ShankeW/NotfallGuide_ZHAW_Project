@@ -13,15 +13,13 @@ import java.util.logging.Logger;
 /**
  * Switches between the JavaFX scenes used by the application.
  */
-public class SceneManager {
+public final class SceneManager {
 
     private static final Logger LOGGER = Logger.getLogger(SceneManager.class.getName());
     private static Stage stage;
 
-    /**
-     * Creates an instance for this class.
-     */
-    public SceneManager(){}
+    private SceneManager() {
+    }
 
     /**
      * Sets the primary JavaFX stage.
@@ -45,9 +43,10 @@ public class SceneManager {
             ResourceBundle resource = ResourceBundle.getBundle("home", LanguageSelector.getCurrentLocale());
             FXMLLoader loader = new FXMLLoader(NotfallGuide.class.getResource("homepage.fxml"), resource);
 
-            Scene scene = new Scene(loader.load());
+            Scene scene = new Scene(loader.load(), AppConstants.APP_WIDTH, AppConstants.APP_HEIGHT);
 
             stage.setScene(scene);
+            stage.sizeToScene();
             stage.show();
         } catch (IOException e) {
             LOGGER.log(Level.WARNING, "Failed to load home FXML resource.", e);
@@ -68,9 +67,10 @@ public class SceneManager {
         try {
             ResourceBundle resource = ResourceBundle.getBundle("guide", LanguageSelector.getCurrentLocale());
             FXMLLoader loader = new FXMLLoader(NotfallGuide.class.getResource("guidepage.fxml"), resource);
-            Scene scene = new Scene(loader.load());
+            Scene scene = new Scene(loader.load(), AppConstants.APP_WIDTH, AppConstants.APP_HEIGHT);
 
             stage.setScene(scene);
+            stage.sizeToScene();
 
             GuidePageController guidePageController = loader.getController();
             guidePageController.setResourceBundle(resource);

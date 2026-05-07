@@ -5,6 +5,7 @@ import ch.notfallguide.LanguageSelector;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.MissingResourceException;
 import java.util.ResourceBundle;
@@ -20,31 +21,43 @@ public class LanguageSelectorTest {
     }
 
     @Test
-    public void switchToSupportedLanguageTest() {
+    public void ls01SwitchLocaleChangesSupportedLocale() {
         LanguageSelector.switchLocale(Locale.ENGLISH);
-        assertEquals(Locale.ENGLISH, LanguageSelector.getCurrentLocale());
-
-        LanguageSelector.switchLocale(Locale.GERMAN);
-        LanguageSelector.cycleLocale();
         assertEquals(Locale.ENGLISH, LanguageSelector.getCurrentLocale());
     }
 
     @Test
-    public void switchToUnsupportedLanguageRejectedTest() {
+    public void ls02SwitchLocaleIgnoresUnsupportedLocale() {
         Locale initialLocale = LanguageSelector.getCurrentLocale();
         LanguageSelector.switchLocale(Locale.FRENCH);
         assertEquals(initialLocale, LanguageSelector.getCurrentLocale());
     }
 
     @Test
-    public void switchToNullLanguageIgnoredTest() {
+    public void ls03SwitchLocaleIgnoresNull() {
         Locale initialLocale = LanguageSelector.getCurrentLocale();
         assertDoesNotThrow(() -> LanguageSelector.switchLocale(null));
         assertEquals(initialLocale, LanguageSelector.getCurrentLocale());
     }
 
     @Test
-    public void missingTranslationTest() {
+    public void ls04CycleLocaleCyclesThroughSupportedLocales() {
+        LanguageSelector.cycleLocale();
+        assertEquals(Locale.ENGLISH, LanguageSelector.getCurrentLocale());
+
+        LanguageSelector.cycleLocale();
+        assertEquals(Locale.GERMAN, LanguageSelector.getCurrentLocale());
+    }
+
+    @Test
+    public void ls05GetSupportedLanguagesReturnsImmutableSupportedLocales() {
+        assertEquals(List.of(Locale.GERMAN, Locale.ENGLISH), LanguageSelector.getSupportedLanguages());
+        assertThrows(UnsupportedOperationException.class,
+                () -> LanguageSelector.getSupportedLanguages().add(Locale.FRENCH));
+    }
+
+    @Test
+    public void ls06MissingTranslationThrowsException() {
         // Use the existing "guide" resource bundle which has german and english translations.
         // Avoid attempting to load an invalid CSV path as a bundle.
         ResourceBundle bundle = ResourceBundle.getBundle("guide", LanguageSelector.getCurrentLocale());

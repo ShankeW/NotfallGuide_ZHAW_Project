@@ -7,11 +7,13 @@ import ch.notfallguide.model.GuideOption;
 import ch.notfallguide.model.Node;
 import ch.notfallguide.model.NodeCreator;
 import ch.notfallguide.view.StepInstructionCard;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
@@ -33,6 +35,7 @@ public class GuidePageController {
 
     @FXML private VBox content;
     @FXML private Button backButton = new Button();
+    @FXML private ScrollPane guideScrollPane;
     @FXML private ResourceBundle resourceBundle;
 
     private Node currentNode;
@@ -71,6 +74,7 @@ public class GuidePageController {
         }
         showNode(optionalNode.get());
         currentNode = optionalNode.get();
+        Platform.runLater(this::resetScrollPosition);
     }
 
     /**
@@ -80,7 +84,7 @@ public class GuidePageController {
         if (backButton != null) {
             backButton.setOnAction(event -> backHistory());
         }
-        content.setSpacing(20);
+        content.setSpacing(22);
     }
 
     /**
@@ -102,6 +106,7 @@ public class GuidePageController {
         if (!node.getGuideOptionList().isEmpty()) {
             Label sectionTitle = new Label(getResourceString("guide.chooseTopic"));
             sectionTitle.getStyleClass().addAll("section-heading", "option-section-title");
+            sectionTitle.setLineSpacing(5);
             content.getChildren().add(sectionTitle);
             content.getChildren().add(createOptionGrid(node));
             content.getChildren().add(createSupportCard());
@@ -119,17 +124,17 @@ public class GuidePageController {
         hero.getStyleClass().add("guide-hero");
         hero.setMaxWidth(Double.MAX_VALUE);
 
-        HBox heroContent = new HBox(14);
+        HBox heroContent = new HBox(16);
         heroContent.setAlignment(Pos.CENTER_LEFT);
         heroContent.setFillHeight(false);
         heroContent.getStyleClass().add("guide-hero-content");
 
         StackPane icon = new StackPane();
         icon.getStyleClass().add("hero-icon");
-        icon.setMinSize(56, 56);
-        icon.setPrefSize(56, 56);
-        icon.setMaxSize(56, 56);
-        Label iconSymbol = new Label("+");
+        icon.setMinSize(58, 58);
+        icon.setPrefSize(58, 58);
+        icon.setMaxSize(58, 58);
+        Label iconSymbol = new Label("!");
         iconSymbol.getStyleClass().add("hero-icon-symbol");
         icon.getChildren().add(iconSymbol);
 
@@ -138,9 +143,12 @@ public class GuidePageController {
         text.setMaxWidth(Double.MAX_VALUE);
         Label step = new Label(getResourceString("guide.step"));
         step.getStyleClass().add("hero-step");
+        step.setLineSpacing(4);
         Label title = new Label(getResourceString(node.getTitle()));
         title.getStyleClass().addAll("subpage-title", "hero-title");
+        title.setMinWidth(0);
         title.setMaxWidth(Double.MAX_VALUE);
+        title.setLineSpacing(6);
         title.setWrapText(true);
         text.getChildren().addAll(step, title);
         HBox.setHgrow(text, Priority.ALWAYS);
@@ -203,8 +211,8 @@ public class GuidePageController {
         Button button = new Button();
         button.setAccessibleText(text);
         button.setMaxWidth(Double.MAX_VALUE);
-        button.setMinHeight(82);
-        button.setPrefHeight(82);
+        button.setMinHeight(84);
+        button.setPrefHeight(84);
         button.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
         button.getStyleClass().addAll("topic-list-item", "option-card");
 
@@ -213,13 +221,14 @@ public class GuidePageController {
         contentRow.getStyleClass().addAll("topic-list-content", "option-card-content");
         contentRow.setMinWidth(0);
         contentRow.setMaxWidth(Double.MAX_VALUE);
-        contentRow.prefWidthProperty().bind(button.widthProperty().subtract(60));
+        contentRow.prefWidthProperty().bind(button.widthProperty().subtract(54));
 
         Label label = new Label(text);
         label.getStyleClass().addAll("topic-list-text", "option-card-text");
         label.setMinWidth(0);
         label.setMaxWidth(Double.MAX_VALUE);
-        label.setWrapText(false);
+        label.setLineSpacing(5);
+        label.setWrapText(true);
         HBox.setHgrow(label, Priority.ALWAYS);
 
         Label arrow = new Label("\u203a");
@@ -251,8 +260,10 @@ public class GuidePageController {
         VBox text = new VBox(2);
         Label title = new Label(getResourceString("guide.support.title"));
         title.getStyleClass().add("support-title");
+        title.setLineSpacing(4);
         Label subtitle = new Label(getResourceString("guide.support.text"));
         subtitle.getStyleClass().add("support-text");
+        subtitle.setLineSpacing(5);
         subtitle.setWrapText(true);
         text.getChildren().addAll(title, subtitle);
         HBox.setHgrow(text, Priority.ALWAYS);
@@ -295,7 +306,16 @@ public class GuidePageController {
         Label errorMessage = new Label(message);
         errorMessage.getStyleClass().add("error-card");
         errorMessage.setMaxWidth(Double.MAX_VALUE);
+        errorMessage.setLineSpacing(5);
+        errorMessage.setWrapText(true);
         content.getChildren().add(errorMessage);
+        Platform.runLater(this::resetScrollPosition);
+    }
+
+    private void resetScrollPosition() {
+        if (guideScrollPane != null) {
+            guideScrollPane.setVvalue(0);
+        }
     }
 
     /**

@@ -29,6 +29,8 @@ public class NotfallGuide extends Application {
      */
     @Override
     public void start(Stage stage) {
+        stage.setTitle("NotfallGuide");
+        stage.setResizable(false);
         SceneManager.setStage(stage);
         SceneManager.switchToHome();
     }

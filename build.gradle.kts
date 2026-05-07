@@ -1,6 +1,7 @@
 plugins {
     id("java")
     application
+    jacoco
     id("org.openjfx.javafxplugin") version "0.1.0"
 }
 
@@ -24,6 +25,16 @@ tasks.test {
     useJUnitPlatform()
 }
 
+tasks.jacocoTestReport {
+    dependsOn(tasks.test)
+
+    reports {
+        html.required.set(true)
+        xml.required.set(false)
+        csv.required.set(false)
+    }
+}
+
 javafx {
     version = "21"
     modules = listOf("javafx.controls", "javafx.fxml")
@@ -38,4 +49,3 @@ java {
         languageVersion = JavaLanguageVersion.of(21)
     }
 }
-
