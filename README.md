@@ -179,15 +179,17 @@ Automatische Tests werden mit JUnit 5 ausgeführt. JavaFX-Komponenten werden dor
 
 ### Manuelle Akzeptanztests
 
-Diese Tests wurden lokal auf dem aktuellen UI-Polish-Stand durchgeklickt und werden vor dem finalen Abgabe-Commit nochmals mit der finalen Commit-ID bestätigt.
-
 | ID | Ablauf | Erwartetes Ergebnis | Status |
 |---|---|---|---|
-| M-00 | `./gradlew run` starten | JavaFX-Anwendung erreicht `Task :run` ohne Compile- oder Ressourcenfehler | lokal geprüft am 2026-05-07 |
-| M-01 | App starten, `Anderen helfen`, `Reagiert nicht`, `Notruf 144 (CH) vorbereiten` | deutsche Schritte werden angezeigt, 144 (CH)-Hinweis ist sichtbar | lokal geprüft am 2026-05-07 |
-| M-02 | App starten, `Mir selbst helfen`, `Vergiftung`, `Tox Info 145 vorbereiten` | 145-Hinweise werden angezeigt | lokal geprüft am 2026-05-07 |
-| M-03 | Sprache auf Englisch wechseln, `I need help`, `Breathing trouble` | englische Texte werden angezeigt | lokal geprüft am 2026-05-07 |
-| M-04 | In einen Unterpunkt navigieren und Zurück drücken | vorheriger Schritt erscheint wieder | lokal geprüft am 2026-05-07 |
+| M-00 | `./gradlew clean test` ausführen | Build und automatische Tests laufen fehlerfrei durch | final bestanden am 2026-05-07 |
+| M-01 | `./gradlew run` starten | JavaFX-Anwendung startet ohne Compile- oder Ressourcenfehler und zeigt die Startseite | final bestanden am 2026-05-07 |
+| M-02 | Startseite prüfen | Titel, Hilfetext, Sprachwahl sowie die Hinweise zu `144 (CH)`, `112 (EU)` und `145` sind sichtbar | final bestanden am 2026-05-07 |
+| M-03 | `Anderen helfen`, `Reagiert nicht`, `Notruf 144 (CH) vorbereiten` wählen | deutsche Schritt-für-Schritt-Anleitung erscheint, Notrufnummer `144 (CH)` ist klar hervorgehoben | final bestanden am 2026-05-07 |
+| M-04 | `Mir selbst helfen`, `Vergiftung`, `Tox Info 145 vorbereiten` wählen | Vergiftungsablauf erscheint, `145` und Tox-Info-Hinweise sind sichtbar | final bestanden am 2026-05-07 |
+| M-05 | `Mir selbst helfen` öffnen und nacheinander `Atemnot`, `Brustschmerz`, `Starke Blutung`, `Verschlucken`, `Verbrennung` sowie `Sturz oder Verletzung` prüfen | alle Notfallthemen laden passende Titel und Handlungsschritte ohne fehlende Übersetzungs-Keys | final bestanden am 2026-05-07 |
+| M-06 | In einen Unterpunkt navigieren und `Zurück` drücken | vorheriger Schritt wird wieder angezeigt, ohne dass die App neu gestartet werden muss | final bestanden am 2026-05-07 |
+| M-07 | Sprache auf Englisch wechseln, `I need help`, `Breathing trouble` wählen | englische Start- und Guide-Texte erscheinen, die Navigation bleibt funktionsfähig | final bestanden am 2026-05-07 |
+| M-08 | Startseite neu öffnen und `Mir selbst helfen` sowie `Anderen helfen` vergleichen | beide Einstiege führen in denselben Leitfadenumfang, aber mit passender Selbst- bzw. Fremdhilfe-Einstiegsfrage | final bestanden am 2026-05-07 |
 
 ## Entwicklerhinweise
 
