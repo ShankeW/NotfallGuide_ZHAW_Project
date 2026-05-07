@@ -13,15 +13,13 @@ import java.util.logging.Logger;
 /**
  * Switches between the JavaFX scenes used by the application.
  */
-public class SceneManager {
+public final class SceneManager {
 
     private static final Logger LOGGER = Logger.getLogger(SceneManager.class.getName());
     private static Stage stage;
 
-    /**
-     * Creates an instance for this class.
-     */
-    public SceneManager(){}
+    private SceneManager() {
+    }
 
     /**
      * Sets the primary JavaFX stage.

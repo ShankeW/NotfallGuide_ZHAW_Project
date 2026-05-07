@@ -11,10 +11,10 @@ import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuItem;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
-import javafx.scene.control.ScrollPane;
 
 import java.util.List;
 import java.util.Locale;
@@ -44,6 +44,12 @@ public class HomePageController {
 
     private Label languageButtonTextLabel;
     private ContextMenu languageContextMenu;
+
+    /**
+     * Creates a controller instance for JavaFX FXML loading.
+     */
+    public HomePageController() {
+    }
 
     /**
      * Connects the home page controls after the FXML file has been loaded.

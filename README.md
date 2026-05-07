@@ -126,6 +126,7 @@ Automatische Tests werden mit JUnit 5 ausgeführt. JavaFX-Komponenten werden dor
 | LS-EQ-01 | `LanguageSelector` | unterstützte Sprache |
 | LS-EQ-02 | `LanguageSelector` | nicht unterstützte Sprache oder `null` |
 | LS-EQ-03 | `LanguageSelector` | Sprachwechsel per Cycle und immutable Sprachliste |
+| LS-EQ-04 | `LanguageSelector` | fehlender Übersetzungs-Key |
 | SM-EQ-01 | `SceneManager` | Szenenwechsel ohne gesetzte Stage |
 | SIC-EQ-01 | `StepInstructionCard` | mehrere Schritte und Hervorhebung von Notrufnummern |
 
@@ -170,6 +171,7 @@ Automatische Tests werden mit JUnit 5 ausgeführt. JavaFX-Komponenten werden dor
 | LS-03 | Deutsch aktiv | `null` wählen | Locale bleibt Deutsch | `ls03SwitchLocaleIgnoresNull` |
 | LS-04 | Deutsch aktiv | zweimal `cycleLocale()` | Englisch, danach Deutsch | `ls04CycleLocaleCyclesThroughSupportedLocales` |
 | LS-05 | keine | unterstützte Sprachen abfragen und ändern wollen | Liste enthält Deutsch/Englisch und ist immutable | `ls05GetSupportedLanguagesReturnsImmutableSupportedLocales` |
+| LS-06 | gültiges ResourceBundle | fehlenden Key abfragen | `MissingResourceException` | `ls06MissingTranslationThrowsException` |
 | SM-01 | keine Stage gesetzt | `switchToHome()` | kein Crash, Warnung im Log | `sm01SwitchToHomeWithoutStageDoesNotThrow` |
 | SM-02 | keine Stage gesetzt | `switchToGuide("start.self")` | kein Crash, Warnung im Log | `sm02SwitchToGuideWithoutStageDoesNotThrow` |
 | SIC-01 | drei Schritte | Card erzeugen | drei Step-Zeilen und Texte vorhanden | `sic01CreatesOneStepRowForEachInstructionLine` |
@@ -177,15 +179,15 @@ Automatische Tests werden mit JUnit 5 ausgeführt. JavaFX-Komponenten werden dor
 
 ### Manuelle Akzeptanztests
 
-Diese Tests werden vor der finalen Abgabe zusätzlich durchgeklickt und mit finalem Commit im PR oder Abgabeprotokoll bestätigt.
+Diese Tests wurden lokal auf dem aktuellen UI-Polish-Stand durchgeklickt und werden vor dem finalen Abgabe-Commit nochmals mit der finalen Commit-ID bestätigt.
 
 | ID | Ablauf | Erwartetes Ergebnis | Status |
 |---|---|---|---|
-| M-00 | `./gradlew run` starten | JavaFX-Anwendung erreicht `Task :run` ohne Compile- oder Ressourcenfehler | lokal geprüft am 2026-05-05, vor finalem Commit erneut prüfen |
-| M-01 | App starten, `Anderen helfen`, `Reagiert nicht`, `Notruf 144 (CH) vorbereiten` | deutsche Schritte werden angezeigt, 144 (CH)-Hinweis ist sichtbar | vor finalem Commit manuell ausführen und Commit-ID eintragen |
-| M-02 | App starten, `Mir selbst helfen`, `Vergiftung`, `Tox Info 145 vorbereiten` | 145-Hinweise werden angezeigt | vor finalem Commit manuell ausführen und Commit-ID eintragen |
-| M-03 | Sprache auf Englisch wechseln, `I need help`, `Breathing trouble` | englische Texte werden angezeigt | vor finalem Commit manuell ausführen und Commit-ID eintragen |
-| M-04 | In einen Unterpunkt navigieren und Zurück drücken | vorheriger Schritt erscheint wieder | vor finalem Commit manuell ausführen und Commit-ID eintragen |
+| M-00 | `./gradlew run` starten | JavaFX-Anwendung erreicht `Task :run` ohne Compile- oder Ressourcenfehler | lokal geprüft am 2026-05-07 |
+| M-01 | App starten, `Anderen helfen`, `Reagiert nicht`, `Notruf 144 (CH) vorbereiten` | deutsche Schritte werden angezeigt, 144 (CH)-Hinweis ist sichtbar | lokal geprüft am 2026-05-07 |
+| M-02 | App starten, `Mir selbst helfen`, `Vergiftung`, `Tox Info 145 vorbereiten` | 145-Hinweise werden angezeigt | lokal geprüft am 2026-05-07 |
+| M-03 | Sprache auf Englisch wechseln, `I need help`, `Breathing trouble` | englische Texte werden angezeigt | lokal geprüft am 2026-05-07 |
+| M-04 | In einen Unterpunkt navigieren und Zurück drücken | vorheriger Schritt erscheint wieder | lokal geprüft am 2026-05-07 |
 
 ## Entwicklerhinweise
 
