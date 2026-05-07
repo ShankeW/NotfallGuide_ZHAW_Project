@@ -3,8 +3,8 @@ package ch.notfallguide.controller;
 import ch.notfallguide.LanguageSelector;
 import javafx.application.Platform;
 import javafx.scene.control.Button;
+import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Label;
-import javafx.scene.control.MenuButton;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -22,7 +22,7 @@ class HomePageControllerTest {
     private Label heroTitleLabel;
     private Button helpMeButton;
     private Button helpOtherButton;
-    private MenuButton languageMenuButton;
+    private Button languageButton;
 
     @BeforeAll
     static void initJavaFX() {
@@ -41,7 +41,7 @@ class HomePageControllerTest {
         heroTitleLabel = new Label();
         helpMeButton = new Button();
         helpOtherButton = new Button();
-        languageMenuButton = new MenuButton();
+        languageButton = new Button("Sprache wählen");
 
         setField("titleLabel", titleLabel);
         setField("heroEyebrowLabel", new Label());
@@ -54,20 +54,24 @@ class HomePageControllerTest {
         setField("poisonTextLabel", new Label());
         setField("helpMeButton", helpMeButton);
         setField("helpOtherButton", helpOtherButton);
-        setField("languageMenuButton", languageMenuButton);
+        setField("languageButton", languageButton);
     }
 
     @Test
-    void hp01InitializeConfiguresHomeButtonsAndLanguageMenu() {
+    void hp01InitializeConfiguresHomeButtonsAndLanguageMenu() throws IllegalAccessException {
         controller.initialize();
 
-        assertEquals(2, languageMenuButton.getItems().size());
+        ContextMenu languageContextMenu = getLanguageContextMenu();
+        assertEquals(2, languageContextMenu.getItems().size());
         assertTrue(helpMeButton.getStyleClass().contains("home-action-button-primary"));
         assertTrue(helpOtherButton.getStyleClass().contains("home-action-button-secondary"));
+        assertTrue(languageButton.getStyleClass().contains("language-button")
+                || languageButton.getStyleClass().contains("language-pill"));
     }
 
     @Test
     void hp02SwitchLanguageUpdatesHomeTexts() {
+        controller.initialize();
         controller.switchLanguage(Locale.ENGLISH);
 
         assertEquals(Locale.ENGLISH, LanguageSelector.getCurrentLocale());
@@ -75,6 +79,7 @@ class HomePageControllerTest {
         assertEquals("Fast help in an emergency", heroTitleLabel.getText());
         assertEquals("I need help", helpMeButton.getText());
         assertEquals("Someone else needs help", helpOtherButton.getText());
+        assertEquals("Change Language", languageButton.getText());
     }
 
     private void setField(String fieldName, Object value) throws IllegalAccessException {
@@ -84,6 +89,16 @@ class HomePageControllerTest {
             field.set(controller, value);
         } catch (NoSuchFieldException e) {
             throw new IllegalStateException("Missing test field: " + fieldName, e);
+        }
+    }
+
+    private ContextMenu getLanguageContextMenu() throws IllegalAccessException {
+        try {
+            Field field = HomePageController.class.getDeclaredField("languageContextMenu");
+            field.setAccessible(true);
+            return (ContextMenu) field.get(controller);
+        } catch (NoSuchFieldException e) {
+            throw new IllegalStateException("Missing test field: languageContextMenu", e);
         }
     }
 }

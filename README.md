@@ -40,10 +40,10 @@ Der HTML-Coverage-Report liegt danach unter `build/reports/jacoco/test/html/inde
 - grosse UI-Elemente für die wichtigsten Entscheidungen
 - Deutsch und Englisch via ResourceBundles
 - Szenarien: Bewusstlosigkeit, Atemnot, Brustschmerz, starke Blutung, Verschlucken, Verbrennung, Vergiftung und Sturzverletzung
-- Notrufhinweise für 144, 112 und 145
+- Notrufhinweise für 144 (CH), 112 (EU) und 145
 - Zurück-Navigation im Guide
 
-Die Nummern `144` und `112` auf der Startseite sind bewusst als auffällige Anzeige umgesetzt, nicht als Telefon-Buttons. Die App löst keine echten Anrufe aus.
+Die Nummern `144 (CH)` und `112 (EU)` auf der Startseite sind bewusst als auffällige Anzeige umgesetzt, nicht als Telefon-Buttons. Die App löst keine echten Anrufe aus.
 
 ## Branching-Modell
 
@@ -182,7 +182,7 @@ Diese Tests werden vor der finalen Abgabe zusätzlich durchgeklickt und mit fina
 | ID | Ablauf | Erwartetes Ergebnis | Status |
 |---|---|---|---|
 | M-00 | `./gradlew run` starten | JavaFX-Anwendung erreicht `Task :run` ohne Compile- oder Ressourcenfehler | lokal geprüft am 2026-05-05, vor finalem Commit erneut prüfen |
-| M-01 | App starten, `Anderen helfen`, `Reagiert nicht`, `Notruf 144 vorbereiten` | deutsche Schritte werden angezeigt, 144-Hinweis ist sichtbar | vor finalem Commit manuell ausführen und Commit-ID eintragen |
+| M-01 | App starten, `Anderen helfen`, `Reagiert nicht`, `Notruf 144 (CH) vorbereiten` | deutsche Schritte werden angezeigt, 144 (CH)-Hinweis ist sichtbar | vor finalem Commit manuell ausführen und Commit-ID eintragen |
 | M-02 | App starten, `Mir selbst helfen`, `Vergiftung`, `Tox Info 145 vorbereiten` | 145-Hinweise werden angezeigt | vor finalem Commit manuell ausführen und Commit-ID eintragen |
 | M-03 | Sprache auf Englisch wechseln, `I need help`, `Breathing trouble` | englische Texte werden angezeigt | vor finalem Commit manuell ausführen und Commit-ID eintragen |
 | M-04 | In einen Unterpunkt navigieren und Zurück drücken | vorheriger Schritt erscheint wieder | vor finalem Commit manuell ausführen und Commit-ID eintragen |

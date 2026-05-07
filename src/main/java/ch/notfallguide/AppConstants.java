@@ -6,6 +6,16 @@ package ch.notfallguide;
  */
 public final class AppConstants {
     /**
+     * Width of the mobile-sized application window.
+     */
+    public static final double APP_WIDTH = 430;
+
+    /**
+     * Height of the mobile-sized application window.
+     */
+    public static final double APP_HEIGHT = 760;
+
+    /**
      * The file containing all information for creating a page
      */
     public static final String NODE_FILE_PATH = "nodes.csv";

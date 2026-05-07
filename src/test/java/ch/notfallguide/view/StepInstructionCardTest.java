@@ -2,7 +2,7 @@ package ch.notfallguide.view;
 
 import javafx.application.Platform;
 import javafx.scene.Parent;
-import javafx.scene.text.Text;
+import javafx.scene.control.Label;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -32,32 +32,32 @@ public class StepInstructionCardTest {
                 .count();
 
         assertEquals(3, rows);
-        assertTrue(containsTextWithValue(card, "First step"));
-        assertTrue(containsTextWithValue(card, "Call 144"));
-        assertTrue(containsTextWithValue(card, "Last step"));
+        assertTrue(containsLabelWithText(card, "First step"));
+        assertTrue(containsLabelWithText(card, "Call 144"));
+        assertTrue(containsLabelWithText(card, "Last step"));
     }
 
     @Test
     void sic02HighlightsEmergencyNumberInstructions() {
         StepInstructionCard card = new StepInstructionCard(List.of("Call 144 now."));
 
-        Text emergencyText = findText(card, "Call 144 now.");
+        Label emergencyText = findLabel(card, "Call 144 now.");
 
         assertNotNull(emergencyText);
         assertTrue(emergencyText.getStyleClass().contains("step-text-emergency"));
     }
 
-    private boolean containsTextWithValue(javafx.scene.Node root, String text) {
-        return findText(root, text) != null;
+    private boolean containsLabelWithText(javafx.scene.Node root, String text) {
+        return findLabel(root, text) != null;
     }
 
-    private Text findText(javafx.scene.Node root, String text) {
-        if (root instanceof Text textNode && text.equals(textNode.getText())) {
-            return textNode;
+    private Label findLabel(javafx.scene.Node root, String text) {
+        if (root instanceof Label label && text.equals(label.getText())) {
+            return label;
         }
         if (root instanceof Parent parent) {
             for (javafx.scene.Node child : parent.getChildrenUnmodifiable()) {
-                Text result = findText(child, text);
+                Label result = findLabel(child, text);
                 if (result != null) {
                     return result;
                 }
