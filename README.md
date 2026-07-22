@@ -1,3 +1,9 @@
+# Team & Contributions
+This was a team project developed for the Software-Project Module at **ZHAW (Zurich University of Applied Sciences)**.
+## **My primary contributions:** 
+ - Configuring Gradle for the project (Mockito, JavaFX).
+ - Creating tests with mockito framework.
+
 # NotfallGuide
 
 NotfallGuide ist eine JavaFX-Anwendung zur Unterstützung bei Alltag-Notfällen. Die App stellt einfache Fragen und zeigt passende Handlungsschritte sowie die relevanten Schweizer Notrufnummern an.
